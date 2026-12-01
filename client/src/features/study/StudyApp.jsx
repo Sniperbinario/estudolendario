@@ -1524,23 +1524,45 @@ async function salvarDesempenhoQuestoes(acerto, erro) {
  const excluirCronogramaAtivo = async (tipo) => {
   const rotulo = tipo === "diario" ? "diário" : tipo === "mensal" ? "mensal" : "semanal";
   if (!window.confirm(`Excluir o cronograma ${rotulo} atual? As pendências dele também serão removidas. Seu progresso concluído será preservado.`)) return;
-  const resultado = archivePlan(cronogramasSalvos, tipo);
-  if (!resultado.active) return;
-  const historico = [resultado.archived, ...cronogramasHistorico].filter(Boolean).slice(0, 30);
-  const pendencias = removePendingForPlan(pendenciasCronograma, resultado.active.id);
-  setCronogramasHistorico(historico);
-  setPendenciasCronograma(pendencias);
-  setCronogramaAtivoId(null);
-  setBlocos([]);
-  await salvarCronogramasUsuario(resultado.plans);
-  const userRef = doc(db, "users", usuario.uid);
-  const snap = await getDoc(userRef);
-  const dados = snap.exists() ? snap.data() : {};
-  await setDoc(userRef, {
-    cronogramasHistoricoPorEdital: { ...(dados.cronogramasHistoricoPorEdital || {}), [editalEscolhido]: historico },
-    pendenciasCronogramaPorEdital: { ...(dados.pendenciasCronogramaPorEdital || {}), [editalEscolhido]: pendencias },
-  }, { merge: true });
-  setTela("gerarCronograma");
+  if (!usuario || !editalEscolhido) return;
+  try {
+    const userRef = doc(db, "users", usuario.uid);
+    const exclusao = await runTransaction(db, async (transaction) => {
+      const snap = await transaction.get(userRef);
+      const dados = snap.exists() ? snap.data() : {};
+      const planosDoBanco = dados.cronogramasPorEdital?.[editalEscolhido]
+        || (dados.cronogramas || []).filter((plan) => plan.edital === editalEscolhido)
+        || [];
+      const resultado = archivePlan(planosDoBanco, tipo);
+      if (!resultado.active) return null;
+
+      const historicoAnterior = dados.cronogramasHistoricoPorEdital?.[editalEscolhido] || [];
+      const pendenciasAnteriores = dados.pendenciasCronogramaPorEdital?.[editalEscolhido] || [];
+      const historico = [resultado.archived, ...historicoAnterior].filter(Boolean).slice(0, 30);
+      const pendencias = removePendingForPlan(pendenciasAnteriores, resultado.active.id);
+
+      transaction.set(userRef, {
+        cronogramasPorEdital: { ...(dados.cronogramasPorEdital || {}), [editalEscolhido]: resultado.plans },
+        cronogramasHistoricoPorEdital: { ...(dados.cronogramasHistoricoPorEdital || {}), [editalEscolhido]: historico },
+        pendenciasCronogramaPorEdital: { ...(dados.pendenciasCronogramaPorEdital || {}), [editalEscolhido]: pendencias },
+      }, { merge: true });
+      return { planos: resultado.plans, historico, pendencias };
+    });
+
+    if (!exclusao) {
+      alert(`O cronograma ${rotulo} já não existe no banco.`);
+      return;
+    }
+    setCronogramasSalvos(exclusao.planos);
+    setCronogramasHistorico(exclusao.historico);
+    setPendenciasCronograma(exclusao.pendencias);
+    setCronogramaAtivoId(null);
+    setBlocos([]);
+    setTela("gerarCronograma");
+  } catch (error) {
+    console.error("Falha ao excluir cronograma no Firebase:", error);
+    alert(`Não foi possível excluir o cronograma no banco. Nada foi alterado. Tente novamente.\n\n${error?.message || "Erro desconhecido"}`);
+  }
  };
  const reagendarPendencia = async (item) => {
   const novaData = window.prompt("Nova data (AAAA-MM-DD):", new Date().toISOString().slice(0, 10));
