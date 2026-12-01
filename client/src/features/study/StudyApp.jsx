@@ -38,7 +38,7 @@ import { buildIntelligentSchedule } from "./services/liaScheduleEngine";
 import { downloadSchedulePdf, printSchedule } from "./services/scheduleExport";
 import { loadSummaryDocuments, saveSummaryDocument, SummaryConflictError } from "./services/summaryStorage";
 import { ScheduleGeneratorScreen, MyScheduleScreen, PendingScheduleScreen } from "./screens/ScheduleHubScreens";
-import { activityKey, archivePlan, blockStatus, createReviewCycle, derivePending, extractDeferredStartSubjects, normalizePlans, planPeriod, rescheduleReview, upsertPlanSlot } from "./services/studyPlanning";
+import { activityKey, archivePlan, blockStatus, createReviewCycle, derivePending, extractDeferredStartSubjects, normalizePlans, planPeriod, pruneOrphanPending, removePendingForPlan, rescheduleReview, upsertPlanSlot } from "./services/studyPlanning";
 
 
 // === COMPONENTE LOGIN CADASTRO FIREBASE ===
@@ -722,14 +722,21 @@ useEffect(() => {
     const pendenciasAnteriores = dados.pendenciasCronogramaPorEdital?.[editalEscolhido] || [];
     const pendenciasExpiradas = expirados.flatMap((plan) => (plan.blocos || []).filter((block) => blockStatus(block, topicosConcluidos, atividadesSet, hoje) !== "concluido").map((block) => ({ ...block, pendingId: `${plan.id}::${block.id}`, planId: plan.id, planType: plan.tipo, planTitle: plan.titulo, originalDate: block.data, archived: true })));
     const historicoAtual = [...expirados.map((plan) => ({ ...plan, status: "expirado", expiradoEm: new Date().toISOString() })), ...historicoAnterior].filter((plan, index, list) => list.findIndex((item) => item.id === plan.id) === index).slice(0, 30);
-    const pendenciasAtuais = [...pendenciasExpiradas, ...pendenciasAnteriores].filter((item, index, list) => list.findIndex((candidate) => candidate.pendingId === item.pendingId) === index);
+    const pendenciasCombinadas = [...pendenciasExpiradas, ...pendenciasAnteriores]
+      .filter((item, index, list) => list.findIndex((candidate) => candidate.pendingId === item.pendingId) === index);
+    const pendenciasAtuais = pruneOrphanPending(
+      pendenciasCombinadas,
+      cronogramasNormalizados,
+      historicoAtual,
+    );
+    const removeuPendenciasOrfas = pendenciasAtuais.length !== pendenciasCombinadas.length;
     setCronogramasSalvos(cronogramasNormalizados);
     setCronogramasHistorico(historicoAtual);
     setAtividadesConcluidas(atividadesDoEdital);
     setCiclosRevisao(dados.ciclosRevisaoPorEdital?.[editalEscolhido] || {});
     setPendenciasCronograma(pendenciasAtuais);
     setEstudosDetalhes(detalhesDoEdital);
-    if (expirados.length) {
+    if (expirados.length || removeuPendenciasOrfas) {
       await setDoc(doc(db, "users", usuario.uid), {
         cronogramasPorEdital: { ...(dados.cronogramasPorEdital || {}), [editalEscolhido]: cronogramasNormalizados },
         cronogramasHistoricoPorEdital: { ...(dados.cronogramasHistoricoPorEdital || {}), [editalEscolhido]: historicoAtual },
@@ -1516,19 +1523,15 @@ async function salvarDesempenhoQuestoes(acerto, erro) {
  };
  const excluirCronogramaAtivo = async (tipo) => {
   const rotulo = tipo === "diario" ? "diário" : tipo === "mensal" ? "mensal" : "semanal";
-  if (!window.confirm(`Excluir o cronograma ${rotulo} atual? O progresso será preservado e o que falta irá para Pendências.`)) return;
-  const completedTopics = assuntosEstudadosSet();
-  const completedActivities = new Set(Object.keys(atividadesConcluidas || {}));
+  if (!window.confirm(`Excluir o cronograma ${rotulo} atual? As pendências dele também serão removidas. Seu progresso concluído será preservado.`)) return;
   const resultado = archivePlan(cronogramasSalvos, tipo);
   if (!resultado.active) return;
-  const hoje = new Date().toISOString().slice(0, 10);
-  const novasPendencias = (resultado.active.blocos || [])
-    .filter((bloco) => blockStatus(bloco, completedTopics, completedActivities, hoje) !== "concluido")
-    .map((bloco) => ({ ...bloco, pendingId: `${resultado.active.id}::${bloco.id}`, planId: resultado.active.id, planType: resultado.active.tipo, planTitle: resultado.active.titulo, originalDate: bloco.data, archived: true }));
   const historico = [resultado.archived, ...cronogramasHistorico].filter(Boolean).slice(0, 30);
-  const pendencias = [...novasPendencias, ...pendenciasCronograma.filter((item) => !novasPendencias.some((novo) => novo.pendingId === item.pendingId))];
+  const pendencias = removePendingForPlan(pendenciasCronograma, resultado.active.id);
   setCronogramasHistorico(historico);
   setPendenciasCronograma(pendencias);
+  setCronogramaAtivoId(null);
+  setBlocos([]);
   await salvarCronogramasUsuario(resultado.plans);
   const userRef = doc(db, "users", usuario.uid);
   const snap = await getDoc(userRef);
@@ -3223,12 +3226,7 @@ cronograma: (
                         </button>
                         <button onClick={() => exportarCronogramaPdf(c)} className="saved-schedule__utility" title="Exportar PDF"><StudyIcon name="download" size={15} /></button>
                         <button onClick={() => imprimirCronograma(c)} className="saved-schedule__utility" title="Imprimir"><StudyIcon name="print" size={15} /></button>
-                        <button onClick={async () => {
-                          if (!window.confirm(`Excluir "${c.titulo}"?`)) return;
-                          const lista = cronogramasSalvos.filter(x => x.id !== c.id);
-                          await salvarCronogramasUsuario(lista);
-                          if (cronogramaAtivoId === c.id) { setCronogramaAtivoId(null); setBlocos([]); }
-                        }} className="saved-schedule__delete">
+                        <button onClick={() => excluirCronogramaAtivo(c.tipo)} className="saved-schedule__delete">
                           <StudyIcon name="trash" size={15} />
                         </button>
                       </div>

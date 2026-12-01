@@ -116,6 +116,19 @@ export function archivePlan(plans, type, now = new Date().toISOString()) {
   };
 }
 
+export function removePendingForPlan(pending = [], planId) {
+  if (!planId) return [...pending];
+  return pending.filter((item) => item.planId !== planId && !String(item.pendingId || "").startsWith(`${planId}::`));
+}
+
+export function pruneOrphanPending(pending = [], activePlans = [], planHistory = []) {
+  const validPlanIds = new Set([
+    ...activePlans.map((plan) => plan?.id).filter(Boolean),
+    ...planHistory.filter((plan) => plan?.status === "expirado").map((plan) => plan?.id).filter(Boolean),
+  ]);
+  return pending.filter((item) => !item.planId || validPlanIds.has(item.planId));
+}
+
 export function upsertPlanSlot(plans, plan) {
   const type = normalizePlanType(plan.tipo);
   if (activePlanForType(plans, type)) {

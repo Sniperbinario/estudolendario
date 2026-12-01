@@ -8,6 +8,8 @@ import {
   derivePending,
   extractDeferredStartSubjects,
   normalizePlans,
+  pruneOrphanPending,
+  removePendingForPlan,
   rescheduleReview,
   upsertPlanSlot,
 } from "./studyPlanning.js";
@@ -36,6 +38,28 @@ test("archiving a plan frees only its slot and preserves the other types", () =>
   assert.equal(result.plans.length, 1);
   assert.equal(result.plans[0].tipo, "semanal");
   assert.equal(result.archived.status, "excluido");
+});
+
+test("deleting a plan removes only pending work linked to that plan", () => {
+  const pending = [
+    { pendingId: "daily-1::block-1", planId: "daily-1" },
+    { pendingId: "weekly-1::block-2", planId: "weekly-1" },
+  ];
+  assert.deepEqual(removePendingForPlan(pending, "daily-1"), [pending[1]]);
+});
+
+test("orphan pending work is removed but expired-plan work is preserved", () => {
+  const pending = [
+    { pendingId: "deleted::block-1", planId: "deleted" },
+    { pendingId: "active::block-2", planId: "active" },
+    { pendingId: "expired::block-3", planId: "expired" },
+  ];
+  const result = pruneOrphanPending(
+    pending,
+    [{ id: "active" }],
+    [{ id: "deleted", status: "excluido" }, { id: "expired", status: "expirado" }],
+  );
+  assert.deepEqual(result, [pending[1], pending[2]]);
 });
 
 test("progress is shared by topic key and overdue work becomes pending", () => {
