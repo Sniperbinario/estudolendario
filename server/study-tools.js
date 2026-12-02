@@ -421,6 +421,7 @@ function registerStudyTools({ app, admin, firestore }) {
           input,
           safetyId: `student:${req.user.uid}`,
           maxOutputTokens: action === "alternatives" ? 650 : action === "schedule" ? 4500 : action === "mindmap" ? 1000 : action === "flashcards" ? 900 : 450,
+          timeoutMs: action === "schedule" ? 85000 : 30000,
         });
         let payload = { kind: "text", reply: result.reply };
         if (action === "mindmap") payload = { kind: "mindmap", mindMap: normalizeMindMap(parseJsonReply(result.reply), context.topic || context.subject) };

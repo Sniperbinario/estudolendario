@@ -19,7 +19,7 @@ function safetyIdentifier(value) {
     .slice(0, 48);
 }
 
-async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500 }) {
+async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500, timeoutMs = 30000 }) {
   if (!process.env.OPENAI_API_KEY) {
     const error = new Error("A LIA ainda não foi configurada neste ambiente.");
     error.status = 503;
@@ -27,23 +27,33 @@ async function createAssistantReply({ instructions, input, safetyId, maxOutputTo
   }
 
   const model = process.env.OPENAI_MODEL || DEFAULT_MODEL;
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model,
-      instructions: String(instructions || "").slice(0, 6000),
-      input: String(input || "").slice(0, 12000),
-      reasoning: { effort: "low" },
-      max_output_tokens: maxOutputTokens,
-      store: false,
-      safety_identifier: safetyIdentifier(safetyId),
-    }),
-    signal: AbortSignal.timeout(30000),
-  });
+  let response;
+  try {
+    response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model,
+        instructions: String(instructions || "").slice(0, 6000),
+        input: String(input || "").slice(0, 12000),
+        reasoning: { effort: "low" },
+        max_output_tokens: maxOutputTokens,
+        store: false,
+        safety_identifier: safetyIdentifier(safetyId),
+      }),
+      signal: AbortSignal.timeout(Math.min(90000, Math.max(5000, Number(timeoutMs) || 30000))),
+    });
+  } catch (cause) {
+    if (["TimeoutError", "AbortError"].includes(cause?.name)) {
+      const error = new Error("A LIA levou mais tempo que o esperado para analisar o edital. Tente novamente; nenhum cronograma foi salvo.");
+      error.status = 504;
+      throw error;
+    }
+    throw cause;
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
