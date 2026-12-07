@@ -1,3 +1,5 @@
+import questoesComplementares from "./questoesComplementaresReceitaAuditor.js";
+
 const provas = {
   fgv2023Manha: {
     banca: "FGV",
@@ -40,6 +42,10 @@ const fundamentosContabeis = "Contabilidade: conceito, objeto, objetivos, campo 
 const constitucional = "Direito Constitucional";
 const teoriaDoEstado = "Teoria Geral do Estado e poderes do Estado";
 
+function vincularAoEdital(itens, materia, assunto) {
+  return itens.map((item) => ({ ...item, materia, assunto }));
+}
+
 export default {
   [administracaoPublica]: [
     questaoDaProva("fgv2023Manha", 50, 12, {
@@ -78,6 +84,7 @@ export default {
       correta: 0,
       explicacao: "A ESAF marcou a alternativa A, que adota como referência o tipo ideal weberiano. A presença de práticas burocráticas na administração brasileira é compatível com a coexistência de práticas patrimonialistas e gerenciais.",
     }),
+    ...vincularAoEdital(questoesComplementares.admin, administracaoPublica, modelosAdministrativos),
   ],
   [contabilidade]: [
     questaoDaProva("esaf2009Prova3", 1, 2, {
@@ -94,6 +101,7 @@ export default {
       correta: 0,
       explicacao: "A ESAF marcou a alternativa A. O princípio da entidade exigia distinguir o patrimônio da entidade dos demais, inclusive do patrimônio dos sócios. Para a revisão conceitual, guarde que o patrimônio é o objeto da Contabilidade. A lista de princípios reflete a norma histórica cobrada em 2009.",
     }),
+    ...vincularAoEdital(questoesComplementares.contabil, contabilidade, fundamentosContabeis),
   ],
   [constitucional]: [
     questaoDaProva("fgv2023Tarde", 10, 5, {
@@ -118,5 +126,6 @@ export default {
       correta: 1,
       explicacao: "A ESAF marcou a alternativa B. O art. 71 da Constituição atribui a titularidade do controle externo ao Congresso Nacional, com auxílio do Tribunal de Contas da União.",
     }),
+    ...vincularAoEdital(questoesComplementares.constitucional, constitucional, teoriaDoEstado),
   ],
 };
