@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { StudyIcon } from "../components/StudyIcon";
 import LiaQuestionPanel from "../components/LiaQuestionPanel";
 import QuestionSupport from "../components/QuestionSupport";
+import { unwrapQuestionProse } from "../services/questionProse";
 
 function OptionButton({ label, children, state, disabled, onClick }) {
   return (
@@ -35,6 +36,7 @@ export default function QuestionSessionScreen({
     );
   }
   const progress = Math.round(((index + 1) / questions.length) * 100);
+  const readableText = question.hashOrigem && question.provaId ? unwrapQuestionProse : (value) => value;
   const getState = (value) => {
     if (selected === null) return "idle";
     if (value === correctAnswer) return "right";
@@ -67,7 +69,7 @@ export default function QuestionSessionScreen({
             <span className="question-content-label">
               {question.adaptada || question.fonteUrl ? "Enunciado adaptado" : "Enunciado"}
             </span>
-            <div className="question-statement">{question.enunciado}</div>
+            <div className="question-statement">{readableText(question.enunciado)}</div>
             {question.fonteUrl && (
               <a className="question-source-link" href={question.fonteUrl} target="_blank" rel="noreferrer">
                 Prova original · questão {question.numeroOriginal}
@@ -77,7 +79,7 @@ export default function QuestionSessionScreen({
 
           <div className="question-options">
             {question.tipo === "multipla_escolha" ? question.alternativas?.map((answer, answerIndex) => (
-              <OptionButton key={answerIndex} label={["A", "B", "C", "D", "E"][answerIndex]} state={getState(answerIndex)} disabled={selected !== null} onClick={() => onAnswer(answerIndex)}>{answer}</OptionButton>
+              <OptionButton key={answerIndex} label={["A", "B", "C", "D", "E"][answerIndex]} state={getState(answerIndex)} disabled={selected !== null} onClick={() => onAnswer(answerIndex)}>{readableText(answer)}</OptionButton>
             )) : [true, false].map((value) => (
               <OptionButton key={String(value)} label={value ? "C" : "E"} state={getState(value)} disabled={selected !== null} onClick={() => onAnswer(value)}>{value ? "Certo" : "Errado"}</OptionButton>
             ))}
@@ -92,12 +94,6 @@ export default function QuestionSessionScreen({
             </div>
           )}
 
-          <section className="question-personal-note">
-            <div><span className="question-content-label">Minha anotação</span><p>Registre sua dúvida, raciocínio ou uma pegadinha desta questão.</p></div>
-            <textarea rows="4" maxLength="2000" value={personalNote} onChange={(event) => { setPersonalNote(event.target.value); setNoteSaved(false); }} placeholder="Ex.: confundi a regra geral com a exceção..." />
-            <button className="study-button study-button--quiet" disabled={!personalNote.trim()} onClick={async () => { await onSaveQuestionNote(personalNote.trim(), question); setNoteSaved(true); }}><StudyIcon name={noteSaved ? "check" : "save"} size={15} />{noteSaved ? "Anotação salva" : "Salvar em Meus resumos"}</button>
-          </section>
-
           <footer className="question-paper__footer">
             <button className="study-button study-button--quiet" disabled={index === 0} onClick={onPrevious}>Anterior</button>
             <div>
@@ -105,6 +101,13 @@ export default function QuestionSessionScreen({
               {showExplanation && <button className="study-button study-button--primary" onClick={onNext}>{index + 1 === questions.length ? "Finalizar sessão" : "Próxima questão"}<StudyIcon name="arrow" size={15} /></button>}
             </div>
           </footer>
+
+          <section className="question-personal-note">
+            <div><span className="question-content-label">Minha anotação</span><p>Registre sua dúvida, raciocínio ou uma pegadinha desta questão.</p></div>
+            <textarea rows="4" maxLength="2000" value={personalNote} onChange={(event) => { setPersonalNote(event.target.value); setNoteSaved(false); }} placeholder="Ex.: confundi a regra geral com a exceção..." />
+            <button className="study-button study-button--quiet" disabled={!personalNote.trim()} onClick={async () => { await onSaveQuestionNote(personalNote.trim(), question); setNoteSaved(true); }}><StudyIcon name={noteSaved ? "check" : "save"} size={15} />{noteSaved ? "Anotação salva" : "Salvar em Meus resumos"}</button>
+          </section>
+
         </section>
 
         <aside className="question-sidebar">

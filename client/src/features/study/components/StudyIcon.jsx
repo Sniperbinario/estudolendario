@@ -17,6 +17,8 @@ const paths = {
   check: <path d="m5 12 4 4L19 6"/>,
   alert: <><path d="M12 3 2.5 20h19Z"/><path d="M12 9v4M12 17h.01"/></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16"/></>,
+  panelCollapse: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m7-10-3 3 3 3"/></>,
+  panelExpand: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m4-10 3 3-3 3"/></>,
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
   chevron: <path d="m9 18 6-6-6-6"/>,
   book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5Z"/></>,

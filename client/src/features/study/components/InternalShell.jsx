@@ -52,13 +52,13 @@ const aliases = {
 
 export default function InternalShell({ children, screen, examName, user, profileName, pendingCount = 0, onNavigate, onChangeExam, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [summaryMenuExpanded, setSummaryMenuExpanded] = useState(false);
+  const [compactMenu, setCompactMenu] = useState(() => {
+    try { return localStorage.getItem("study-menu-compact") === "true"; } catch { return false; }
+  });
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("study-theme") || "light"; } catch { return "light"; }
   });
   const active = aliases[screen] || screen;
-  const summaryMenu = active === "resumos";
-  const compactMenu = summaryMenu && !summaryMenuExpanded;
   const firstName = useMemo(() => {
     const source = String(profileName || user?.displayName || "Estudante").trim();
     return source.split(/\s+/)[0] || "Estudante";
@@ -69,16 +69,22 @@ export default function InternalShell({ children, screen, examName, user, profil
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
 
+  useEffect(() => {
+    try { localStorage.setItem("study-menu-compact", String(compactMenu)); } catch {}
+  }, [compactMenu]);
+
   const navigate = (next) => {
     onNavigate(next);
     setMenuOpen(false);
   };
 
   return (
-    <div className={`study-shell is-${theme}${compactMenu ? " is-summary-menu-compact" : ""}`}>
+    <div className={`study-shell is-${theme}${compactMenu ? " is-menu-compact" : ""}`}>
       <aside className={`study-sidebar ${menuOpen ? "is-open" : ""}`}>
-        <div className="study-sidebar__brand"><Brand /></div>
-        {summaryMenu && <button className="study-sidebar__compact-toggle" type="button" onClick={() => setSummaryMenuExpanded((value) => !value)} aria-expanded={summaryMenuExpanded} aria-label={compactMenu ? "Expandir menu" : "Recolher menu"} title={compactMenu ? "Expandir menu" : "Recolher menu"}><StudyIcon name="menu" size={18} /></button>}
+        <div className="study-sidebar__brand">
+          <Brand />
+          <button className="study-sidebar__compact-toggle" type="button" onClick={() => setCompactMenu((value) => !value)} aria-expanded={!compactMenu} aria-controls="study-sidebar-nav" aria-label={compactMenu ? "Expandir menu" : "Recolher menu"} title={compactMenu ? "Expandir menu" : "Recolher menu"}><StudyIcon name={compactMenu ? "panelExpand" : "panelCollapse"} size={19} /></button>
+        </div>
         <button className="study-sidebar__close" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><StudyIcon name="close" /></button>
 
         <button className="study-goal" onClick={onChangeExam} aria-label="Trocar concurso" title={examName}>
@@ -87,7 +93,7 @@ export default function InternalShell({ children, screen, examName, user, profil
           <StudyIcon name="chevron" size={15} />
         </button>
 
-        <nav className="study-nav" aria-label="Navegação da área de estudos">
+        <nav className="study-nav" id="study-sidebar-nav" aria-label="Navegação da área de estudos">
           {groups.map((group) => (
             <div className="study-nav__group" key={group.label}>
               <span className="study-nav__label">{group.label}</span>
