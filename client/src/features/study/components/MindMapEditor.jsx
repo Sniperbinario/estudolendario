@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { StudyIcon } from "./StudyIcon";
 import { askLia } from "../services/studyApi";
 import { createMindMapPdf } from "../services/mindMapPdf";
-import { administrationFgvPath, toEditableMindMap } from "../services/mindMapResource";
+import { administrationFgvPath, mindMapNodeLimit, parseMindMapImport, toEditableMindMap } from "../services/mindMapResource";
+import StudyFileImport from "./StudyFileImport";
+
+const mapPrompt = 'Analise o material de estudo anexado e devolva apenas JSON válido para o Estudo Lendário. Use conceitos, autores, classificações, princípios, diferenças e pegadinhas, sem acrescentar informação sem base na fonte. Use até 300 nós, com textos curtos e IDs únicos. Exemplo: {"schemaVersion":1,"type":"mindmap","title":"Teorias da administração","subject":"Administração Geral","root":{"id":"raiz","label":"Teorias da administração","children":[{"id":"taylor","label":"Taylor: ênfase nas tarefas","children":[],"color":"#2563EB"}]}}';
 
 const colors = ["blue", "mint", "violet", "coral", "sky"];
 const NODE_WIDTH = 185;
@@ -152,6 +155,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
   const [focus, setFocus] = useState("");
   const [message, setMessage] = useState("");
   const [loadingReference, setLoadingReference] = useState(false);
+  const [importing, setImporting] = useState(false);
   const editorRef = useRef(null);
   const dragRef = useRef(null);
   const hasReference = subject === "Administração Geral" && topic === "Teoria da administração e das organizações";
@@ -195,7 +199,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
 
   const addChild = (parentId = selected?.id) => {
     const parent = map.nodes.find((node) => node.id === parentId);
-    if (!parent || map.nodes.length >= 24) return setMessage("O mapa pode ter no máximo 24 blocos.");
+    if (!parent || map.nodes.length >= mindMapNodeLimit) return setMessage(`O mapa pode ter no máximo ${mindMapNodeLimit} blocos.`);
     const id = `n-${Date.now().toString(36)}`;
     const parentPosition = layout.positions[parent.id] || { x: 65, y: 55 };
     const root = map.nodes.find((node) => node.parentId == null) || map.nodes[0];
@@ -344,6 +348,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
         <div><span>Mapa do tópico</span><strong>{map.nodes.length} blocos</strong></div>
         <div className="mindmap-toolbar__actions">
           {hasReference && <button type="button" disabled={loadingReference || generating || saveStatus === "salvando"} onClick={openReference}><StudyIcon name="book" size={15} /> {loadingReference ? "Abrindo…" : "Abrir mapa FGV"}</button>}
+          <button type="button" aria-expanded={importing} onClick={() => setImporting((open) => !open)}><StudyIcon name="upload" size={15} /> Importar mapa JSON</button>
           <button onClick={() => setInspectorOpen((value) => !value)}><StudyIcon name="edit" size={15} /> {inspectorOpen ? "Fechar edição" : "Editar bloco"}</button>
           <button onClick={organizeAutomatically}><StudyIcon name="repeat" size={15} /> Organizar</button>
           <button disabled={!selected?.parentId} onClick={removeSelected}><StudyIcon name="trash" size={15} /> Excluir</button>
@@ -353,6 +358,31 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
           <button className="is-primary" onClick={() => onSave(map)}><StudyIcon name="save" size={15} /> {saveStatus === "salvando" ? "Salvando..." : "Salvar mapa"}</button>
         </div>
       </header>
+      {importing && <StudyFileImport
+        title="Importar mapa mental"
+        description={`Destino: ${subject} › ${topic}. O JSON será aberto no editor para você revisar antes de salvar.`}
+        accept=".json,application/json"
+        parse={parseMindMapImport}
+        prompt={mapPrompt}
+        onClose={() => setImporting(false)}
+        confirmLabel="Abrir no editor"
+        canImport={!generating && !loadingReference && saveStatus !== "salvando"}
+        renderPreview={({ title, nodes, subject: importedSubject }) => <>
+          <strong>{title} · {nodes.length} blocos</strong>
+          {importedSubject !== subject && <p>Matéria no arquivo: {importedSubject}. Confira se o destino escolhido está correto.</p>}
+          <ul className="study-file-import__list">{nodes.slice(0, 12).map((node) => <li key={node.id}>{node.text}</li>)}</ul>
+          {nodes.length > 12 && <p>O editor abrirá todos os {nodes.length} blocos.</p>}
+        </>}
+        onImport={({ title, nodes }) => {
+          const hasWork = value?.nodes?.length || map.nodes.length > 1 || map.nodes[0]?.text !== topic;
+          if (hasWork && !window.confirm("Abrir o arquivo no lugar do mapa que está no editor? A versão salva fica disponível até você salvar o arquivo importado.")) return;
+          setMap({ title, nodes });
+          setSelectedId(nodes[0].id);
+          setZoom(suggestedZoom(nodes.length));
+          setImporting(false);
+          setMessage("Mapa importado para o editor. Clique em Salvar mapa para guardar no tópico.");
+        }}
+      />}
       <div className="mindmap-lia-bar">
         <span className="mindmap-lia-bar__icon"><StudyIcon name="sparkles" size={18} /></span>
         <div><strong>Aprofundar com a LIA</strong><p>Ela organiza, complementa pontos importantes e cria ramos de regras, exceções, exemplos e pegadinhas.</p></div>
@@ -362,7 +392,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
       {message && <p className="mindmap-message">{message}</p>}
       <div className={`mindmap-workspace ${inspectorOpen ? "has-inspector" : ""}`}>
         {inspectorOpen && <aside>
-          <label><span>Texto do bloco selecionado</span><textarea rows="5" maxLength="100" value={selected?.text || ""} onChange={(event) => updateSelected(event.target.value)} /></label>
+          <label><span>Texto do bloco selecionado</span><textarea rows="5" value={selected?.text || ""} onChange={(event) => updateSelected(event.target.value)} /></label>
           <p>Arraste os balões para organizar o mapa. Use o botão “+” dentro de qualquer balão para criar uma nova ramificação.</p>
           <div className="mindmap-zoom"><button onClick={() => setZoom((value) => Math.max(.55, value - .1))}><StudyIcon name="minus" size={15} /></button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom((value) => Math.min(1.35, value + .1))}><StudyIcon name="plus" size={15} /></button></div>
         </aside>}
@@ -393,7 +423,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
                   onPointerUp={stopDragging}
                   onPointerCancel={stopDragging}
                 >
-                  <span>{node.text}</span>
+                  <span title={node.text}>{node.text}</span>
                   <button
                     type="button"
                     className="mindmap-node__add"

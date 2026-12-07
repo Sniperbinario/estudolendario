@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { StudyIcon } from "../components/StudyIcon";
 import { askLia } from "../services/studyApi";
+import StudyFileImport from "../components/StudyFileImport";
+import { parseFlashcardImport } from "../services/flashcardImport";
+
+const flashcardPrompt = 'Analise o material anexado e gere flashcards de estudo sem inventar informações. Use uma pergunta objetiva e uma resposta precisa por cartão, priorizando diferenças, princípios, exceções e pegadinhas. Devolva apenas CSV em UTF-8, com cabeçalho frente;verso e uma linha por cartão. Use aspas em campos que contenham ponto e vírgula, aspas ou quebra de linha. Exemplo:\nfrente;verso\nQual é a ênfase de Taylor?;As tarefas.';
 
 function FlashcardSelect({ label, value, placeholder, options, disabled, onChange }) {
   const [open, setOpen] = useState(false);
@@ -107,8 +111,43 @@ function FlashcardCreator({ catalog, initialSubject, initialTopic, onClose, onSa
   );
 }
 
+function FlashcardImport({ catalog, initialSubject, initialTopic, onClose, onSave }) {
+  const [subject, setSubject] = useState(initialSubject || "");
+  const [topic, setTopic] = useState(initialTopic || "");
+  const topics = catalog.find((item) => item.nome === subject)?.topicos || [];
+  return <section className="flashcard-creator">
+    <div className="flashcard-creator__context">
+      <FlashcardSelect label="Matéria de destino" value={subject} placeholder="Escolha uma matéria" options={catalog.map(({ nome }) => ({ value: nome, label: nome }))} onChange={(value) => { setSubject(value); setTopic(""); }} />
+      <FlashcardSelect label="Assunto de destino" value={topic} placeholder="Escolha um assunto" options={topics.map((item) => ({ value: item, label: item }))} disabled={!subject} onChange={setTopic} />
+    </div>
+    <StudyFileImport
+      title="Importar flashcards"
+      description="Importe um CSV com as colunas frente e verso ou um JSON com uma lista de cartões."
+      accept=".csv,.json,text/csv,application/json"
+      parse={parseFlashcardImport}
+      prompt={flashcardPrompt}
+      onClose={onClose}
+      canImport={topics.includes(topic)}
+      confirmLabel="Importar para meu baralho"
+      renderPreview={({ cards, duplicates }) => <>
+        <strong>{cards.length} cartões na prévia</strong>
+        {duplicates > 0 && <p>{duplicates} duplicado(s) no arquivo serão ignorados.</p>}
+        {!topics.includes(topic) && <p>Escolha a matéria e o assunto de destino para importar.</p>}
+        <ol className="study-file-import__list">{cards.map((card, index) => <li key={index}><strong>{card.front}</strong><p>{card.back}</p></li>)}</ol>
+      </>}
+      onImport={async ({ cards }) => {
+        const saved = await onSave(cards, subject, topic, "Importado");
+        if (typeof saved !== "number") throw new Error("Não foi possível salvar os flashcards.");
+        if (saved === 0) return "Esses flashcards já estão neste assunto.";
+        return `${saved} flashcard(s) importado(s).${saved < cards.length ? ` ${cards.length - saved} já estavam no baralho.` : ""}`;
+      }}
+    />
+  </section>;
+}
+
 export default function FlashcardsScreen({ bank, catalog = [], subject, topic, cards, index, flipped, performance, onSelectSubject, onSelectTopic, onFlip, onRate, onCreateCards }) {
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const subjects = useMemo(() => catalog.map((item) => [item.nome, bank[item.nome] || []]), [bank, catalog]);
   const current = cards?.length ? cards[index % cards.length] : null;
   const topics = catalog.find((item) => item.nome === subject)?.topicos || [];
@@ -119,10 +158,11 @@ export default function FlashcardsScreen({ bank, catalog = [], subject, topic, c
     <main className="study-page flashcards-page">
       <header className="study-page__header">
         <div><span className="study-page__eyebrow">Revisão ativa</span><h1>Flashcards</h1><p>Recupere a informação antes de revelar a resposta. É assim que a memória fica forte.</p></div>
-        <div className="flashcards-header-actions"><div className="flashcards-summary"><span><b>{mastered}</b>Dominados</span><span><b>{review}</b>Para revisar</span></div><button className="study-button study-button--primary" onClick={() => setCreating((value) => !value)}><StudyIcon name={creating ? "x" : "plus"} size={16} /> {creating ? "Fechar criação" : "Criar flashcards"}</button></div>
+        <div className="flashcards-header-actions"><div className="flashcards-summary"><span><b>{mastered}</b>Dominados</span><span><b>{review}</b>Para revisar</span></div><button className="study-button study-button--quiet" type="button" aria-expanded={importing} onClick={() => setImporting((value) => !value)}><StudyIcon name="upload" size={16} /> Importar flashcards</button><button className="study-button study-button--primary" onClick={() => setCreating((value) => !value)}><StudyIcon name={creating ? "x" : "plus"} size={16} /> {creating ? "Fechar criação" : "Criar flashcards"}</button></div>
       </header>
 
       {creating && <FlashcardCreator catalog={catalog} initialSubject={subject} initialTopic={topic} onClose={() => setCreating(false)} onSave={onCreateCards} />}
+      {importing && <FlashcardImport catalog={catalog} initialSubject={subject} initialTopic={topic} onClose={() => setImporting(false)} onSave={onCreateCards} />}
 
       <section className="flashcard-filters">
         <FlashcardSelect label="Matéria" value={subject} placeholder="Escolha uma matéria" options={subjects.map(([name, items]) => ({ value: name, label: name, meta: `${items.length} cards` }))} onChange={onSelectSubject} />

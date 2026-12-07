@@ -24,6 +24,7 @@ import QuestionSessionScreen from "./screens/QuestionSessionScreen";
 import EditalScreen from "./screens/EditalScreen";
 import SummariesScreen from "./screens/SummariesScreen";
 import FlashcardsScreen from "./screens/FlashcardsScreen";
+import { flashcardContentKey } from "./services/flashcardImport";
 import FocusTimerScreen from "./screens/FocusTimerScreen";
 import PerformanceScreen from "./screens/PerformanceScreen";
 import MaterialSupportScreen from "./screens/MaterialSupportScreen";
@@ -1139,14 +1140,28 @@ async function salvarDesempenhoQuestoes(acerto, erro) {
       criadoEm: new Date().toISOString(),
     }));
   if (!novosCards.length) return;
-  const lista = [...flashcardsPersonalizados, ...novosCards];
+  const reference = doc(db, "users", usuario.uid, "extras", editalEscolhido);
+  const { lista, adicionados } = await runTransaction(db, async (transaction) => {
+    const existing = (await transaction.get(reference)).data()?.flashcardsPersonalizados;
+    const current = Array.isArray(existing) ? existing : [];
+    const seen = new Set(current.filter((card) => card.materia === materia && card.assunto === assunto)
+      .map((card) => flashcardContentKey(card.frente, card.verso)));
+    const added = origem === "Importado" ? novosCards.filter((card) => {
+      const key = flashcardContentKey(card.frente, card.verso);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }) : novosCards;
+    const next = [...current, ...added];
+    if (added.length) transaction.set(reference, { flashcardsPersonalizados: next }, { merge: true });
+    return { lista: next, adicionados: added.length };
+  });
   setFlashcardsPersonalizados(lista);
-  await setDoc(doc(db, "users", usuario.uid, "extras", editalEscolhido), { flashcardsPersonalizados: lista }, { merge: true });
   setMateriaFlashcard(materia);
   setAssuntoFlashcard(assunto);
   setFlashcardIndex(0);
   setFlashcardVirado(false);
-  return novosCards.length;
+  return adicionados;
  }
 
  async function salvarFlashcardLia(flashcard, materia, assunto) {
