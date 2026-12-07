@@ -43,7 +43,7 @@ const constitucional = "Direito Constitucional";
 const teoriaDoEstado = "Teoria Geral do Estado e poderes do Estado";
 
 function vincularAoEdital(itens, materia, assunto) {
-  return itens.map((item) => ({ ...item, materia, assunto }));
+  return itens.map((item) => ({ ...item, materia, assunto, adaptada: true }));
 }
 
 export default {

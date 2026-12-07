@@ -57,17 +57,15 @@ test("questões de provas da Receita entram nos filtros do edital sem substituir
     assert.ok(disciplina, materia);
     assert.deepEqual(banco[materia], [...(questoesReceitaAuditor[materia] ?? []), ...itens]);
     assert.ok(itens.length >= 10 && itens.length <= 15, materia);
-    const referencias = itens.map(({ fonteUrl, numeroOriginal }) => `${fonteUrl}|${numeroOriginal ?? ""}`);
-    assert.equal(new Set(referencias).size, itens.length);
     for (const item of itens) {
       assert.equal(item.materia, materia);
       assert.ok(disciplina.topicos.includes(item.assunto), item.assunto);
       assert.equal(item.alternativas.length, 5);
       assert.ok(item.alternativas.every((alternativa) => alternativa.trim()));
       assert.ok(Number.isInteger(item.correta) && item.alternativas[item.correta]);
-      if (item.referenciaQuestao) {
-        assert.match(item.referenciaQuestao, /^Q\d+$/);
-        assert.match(item.fonteUrl, /^https:\/\/www\.qconcursos\.com\/questoes-de-concursos\/questoes\/[\da-f-]+$/);
+      if (item.adaptada) {
+        assert.equal(item.fonteUrl, undefined);
+        assert.equal(item.referenciaQuestao, undefined);
       } else {
         assert.match(item.fonteUrl, /^https:\/\/.+\.pdf#page=\d+$/);
       }
