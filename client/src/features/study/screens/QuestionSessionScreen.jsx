@@ -68,7 +68,9 @@ export default function QuestionSessionScreen({
             <div className="question-statement">{question.enunciado}</div>
             {question.fonteUrl && (
               <a className="question-source-link" href={question.fonteUrl} target="_blank" rel="noreferrer">
-                Prova original · questão {question.numeroOriginal}
+                {question.referenciaQuestao
+                  ? `Ver questão original no Qconcursos · ${question.referenciaQuestao}`
+                  : `Prova original · questão ${question.numeroOriginal}`}
               </a>
             )}
           </section>
