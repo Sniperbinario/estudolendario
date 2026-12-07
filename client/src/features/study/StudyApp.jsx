@@ -340,7 +340,7 @@ const [mostrarTexto, setMostrarTexto] = useState(false);
 
 
 
-async function salvarResumoMateria(materia, dados) {
+async function salvarResumoMateria(materia, dados, expectedVersion = summaryVersionsRef.current[materia] || 0) {
   if (!usuario || !editalEscolhido) return;
   try {
     const saved = await saveSummaryDocument(db, {
@@ -348,7 +348,7 @@ async function salvarResumoMateria(materia, dados) {
       examId: editalEscolhido,
       summaryKey: materia,
       content: dados,
-      expectedVersion: summaryVersionsRef.current[materia] || 0,
+      expectedVersion,
     });
     summaryVersionsRef.current = { ...summaryVersionsRef.current, [materia]: saved.version };
     setResumosMateria((current) => ({ ...current, [materia]: saved.content }));
@@ -3466,6 +3466,9 @@ revisao: (
 
 resumos: (
   <SummariesScreen
+    userId={usuario.uid}
+    versions={summaryVersionsRef.current}
+    onSaveText={salvarResumoMateria}
     examId={editalEscolhido}
     examName={editalAtualNome}
     blocks={materiasPorBloco}

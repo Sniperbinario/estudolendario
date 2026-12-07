@@ -2,22 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { StudyIcon } from "../components/StudyIcon";
 import SummaryFilesPanel from "../components/SummaryFilesPanel";
 import MindMapEditor from "../components/MindMapEditor";
-import SummaryRichText from "../components/SummaryRichText";
+import SummaryTextPanel from "../components/SummaryTextPanel";
 
 const searchText = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-const fields = [
-  ["conceito", "Conceito central", "Explique o tópico com suas próprias palavras."],
-  ["pontosChave", "Pontos-chave", "Liste o que mais costuma ser cobrado."],
-  ["dicasProva", "Pegadinhas e macetes", "Registre diferenças, exceções e erros comuns."],
-  ["legislacao", "Base legal", "Anote leis, artigos e referências importantes."],
-  ["livre", "Anotações livres", "Use este espaço para completar seu raciocínio."],
-];
-
 export default function SummariesScreen({
-  examId, examName, blocks, summaries, manualQuestions, errorBook, completedTopics, loading,
+  userId, examId, examName, blocks, summaries, versions, manualQuestions, errorBook, completedTopics, loading,
   subject, topic, tab, saveStatus, onSelectSubject, onSelectTopic, onChangeTab,
-  onSaveSummary, onSaveSession, onSaveError,
+  onSaveSummary, onSaveText, onSaveSession, onSaveError,
 }) {
   const subjects = useMemo(() => Object.values(blocks || {}).flat(), [blocks]);
   const currentSubject = subjects.find((item) => item.nome === subject);
@@ -32,7 +24,7 @@ export default function SummariesScreen({
   const [error, setError] = useState({ questao: "", erro: "", correto: "" });
   const [subjectMenuOpen, setSubjectMenuOpen] = useState(false);
   const [subjectQuery, setSubjectQuery] = useState("");
-  const [topicsHidden, setTopicsHidden] = useState(false);
+  const [topicsHidden, setTopicsHidden] = useState(true);
   const subjectPicker = useRef(null);
   const subjectTrigger = useRef(null);
   const subjectSearch = useRef(null);
@@ -69,7 +61,7 @@ export default function SummariesScreen({
   function chooseSubject(name) {
     onSelectSubject(name);
     onSelectTopic("");
-    setTopicsHidden(false);
+    setTopicsHidden(true);
     setSubjectMenuOpen(false);
     subjectTrigger.current?.focus();
   }
@@ -146,27 +138,14 @@ export default function SummariesScreen({
                 </div>
 
                 {tab === "resumo" && (
-                  <div className="summary-form">
-                    <div className={`summary-form__status ${saveStatus ? `is-${saveStatus}` : ""}`}>
-                      <span>{saveStatus === "conflito" ? "Outra versão foi encontrada. Nada foi sobrescrito." : saveStatus === "erro" ? "Não foi possível salvar. Seu texto continua nesta tela para tentar novamente." : "Cada alteração gera uma versão recuperável deste tópico."}</span>
-                      <button className="study-button study-button--primary" disabled={saveStatus === "salvando"} onClick={() => onSaveSummary(key, draft)}><StudyIcon name="save" size={15} />{saveStatus === "salvando" ? "Salvando..." : saveStatus === "salvo" ? "Salvo com segurança" : saveStatus === "conflito" ? "Tentar novamente" : saveStatus === "erro" ? "Tentar novamente" : "Salvar resumo"}</button>
-                    </div>
-                    {fields.map(([field, label, placeholder]) => (
-                      <SummaryRichText
-                        key={`${key}:${field}`}
-                        label={label}
-                        placeholder={placeholder}
-                        text={draft[field] || ""}
-                        html={draft.formatacao?.[field]}
-                        disabled={saveStatus === "salvando"}
-                        onChange={({ text, html }) => setDraft((value) => ({
-                          ...value,
-                          [field]: text,
-                          formatacao: { ...value.formatacao, [field]: html },
-                        }))}
-                      />
-                    ))}
-                  </div>
+                  <SummaryTextPanel
+                    key={JSON.stringify([userId, examId, key])}
+                    storageKey={`study-summary-draft:${JSON.stringify([userId, examId, key])}`}
+                    topic={topic}
+                    summary={currentSummary}
+                    version={versions[key] || 0}
+                    onSave={(content, version) => onSaveText(key, content, version)}
+                  />
                 )}
 
                 {tab === "arquivos" && <SummaryFilesPanel examId={examId} subject={subject} topic={topic} />}

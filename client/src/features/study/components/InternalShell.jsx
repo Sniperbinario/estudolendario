@@ -52,10 +52,13 @@ const aliases = {
 
 export default function InternalShell({ children, screen, examName, user, profileName, pendingCount = 0, onNavigate, onChangeExam, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [summaryMenuExpanded, setSummaryMenuExpanded] = useState(false);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("study-theme") || "light"; } catch { return "light"; }
   });
   const active = aliases[screen] || screen;
+  const summaryMenu = active === "resumos";
+  const compactMenu = summaryMenu && !summaryMenuExpanded;
   const firstName = useMemo(() => {
     const source = String(profileName || user?.displayName || "Estudante").trim();
     return source.split(/\s+/)[0] || "Estudante";
@@ -72,12 +75,13 @@ export default function InternalShell({ children, screen, examName, user, profil
   };
 
   return (
-    <div className={`study-shell is-${theme}`}>
+    <div className={`study-shell is-${theme}${compactMenu ? " is-summary-menu-compact" : ""}`}>
       <aside className={`study-sidebar ${menuOpen ? "is-open" : ""}`}>
         <div className="study-sidebar__brand"><Brand /></div>
+        {summaryMenu && <button className="study-sidebar__compact-toggle" type="button" onClick={() => setSummaryMenuExpanded((value) => !value)} aria-expanded={summaryMenuExpanded} aria-label={compactMenu ? "Expandir menu" : "Recolher menu"} title={compactMenu ? "Expandir menu" : "Recolher menu"}><StudyIcon name="menu" size={18} /></button>}
         <button className="study-sidebar__close" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><StudyIcon name="close" /></button>
 
-        <button className="study-goal" onClick={onChangeExam}>
+        <button className="study-goal" onClick={onChangeExam} aria-label="Trocar concurso" title={examName}>
           <span className="study-goal__mark"><StudyIcon name="target" size={16} /></span>
           <span><small>Objetivo atual</small><strong>{examName}</strong></span>
           <StudyIcon name="chevron" size={15} />
@@ -88,7 +92,7 @@ export default function InternalShell({ children, screen, examName, user, profil
             <div className="study-nav__group" key={group.label}>
               <span className="study-nav__label">{group.label}</span>
               {group.items.map((item) => (
-                <button key={item.screen} className={active === item.screen ? "is-active" : ""} onClick={() => navigate(item.screen)}>
+                <button key={item.screen} className={active === item.screen ? "is-active" : ""} onClick={() => navigate(item.screen)} aria-label={item.screen === "pendencias" && pendingCount ? `${item.label}: ${pendingCount}` : item.label} title={item.label}>
                   <StudyIcon name={item.icon} />
                   <span>{item.label}</span>
                   {item.screen === "pendencias" && pendingCount > 0 && <b className="study-nav__badge">{pendingCount > 99 ? "99+" : pendingCount}</b>}
@@ -98,13 +102,13 @@ export default function InternalShell({ children, screen, examName, user, profil
           ))}
         </nav>
 
-        <button className="study-theme-toggle" onClick={() => setTheme((value) => value === "light" ? "dark" : "light")}>
+        <button className="study-theme-toggle" onClick={() => setTheme((value) => value === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Modo escuro" : "Modo claro"}>
           <StudyIcon name={theme === "light" ? "moon" : "sun"} size={17} />
           <span>{theme === "light" ? "Modo escuro" : "Modo claro"}</span>
         </button>
 
         <div className="study-sidebar__account">
-          <button className="study-user" onClick={() => navigate("minhaConta")}>
+          <button className="study-user" onClick={() => navigate("minhaConta")} aria-label="Minha conta">
             <span className="study-user__avatar">{firstName.slice(0, 1).toUpperCase()}</span>
             <span><strong>{firstName}</strong><small>Minha conta</small></span>
           </button>
