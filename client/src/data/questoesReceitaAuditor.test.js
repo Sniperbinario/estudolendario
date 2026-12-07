@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import questoesReceitaAuditor from "./questoesReceitaAuditor.js";
+import questoesProvasReceitaAuditor from "./questoesProvasReceitaAuditor.js";
+import questoes from "./questoes.js";
+import { materiasPorBloco } from "./editalReceitaAuditor.js";
 
 const EXPECTED_COUNTS = {
   "Língua Portuguesa": 71,
@@ -41,4 +44,25 @@ test("conversão preserva rastreabilidade da prova e do conteúdo", () => {
   assert.ok(questoes.every((questao) => questao.provaId && questao.prova?.endsWith(".pdf")));
   assert.ok(questoes.every((questao) => /^[a-f0-9]{64}$/.test(questao.hashOrigem)));
   assert.ok(questoes.every((questao) => Number.isInteger(questao.numeroOriginal)));
+});
+
+test("questões de provas da Receita entram nos filtros do edital sem substituir o banco recuperado", () => {
+  const banco = questoes.receita_auditor;
+  const disciplinas = Object.values(materiasPorBloco).flat();
+  const ids = Object.values(banco).flat().map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+
+  for (const [materia, itens] of Object.entries(questoesProvasReceitaAuditor)) {
+    const disciplina = disciplinas.find(({ nome }) => nome === materia);
+    assert.ok(disciplina, materia);
+    assert.deepEqual(banco[materia], [...(questoesReceitaAuditor[materia] ?? []), ...itens]);
+    for (const item of itens) {
+      assert.equal(item.materia, materia);
+      assert.ok(disciplina.topicos.includes(item.assunto), item.assunto);
+      assert.equal(item.alternativas.length, 5);
+      assert.ok(item.alternativas.every((alternativa) => alternativa.trim()));
+      assert.ok(Number.isInteger(item.correta) && item.alternativas[item.correta]);
+      assert.match(item.fonteUrl, /^https:\/\/.+\.pdf#page=\d+$/);
+    }
+  }
 });

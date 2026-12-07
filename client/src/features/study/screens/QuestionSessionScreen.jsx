@@ -64,8 +64,13 @@ export default function QuestionSessionScreen({
           {filter?.assunto && <div className="question-paper__topic">{filter.assunto}</div>}
           <QuestionSupport question={question} expanded={showText} onToggleText={onToggleText} />
           <section className="question-statement-card">
-            <span className="question-content-label">Enunciado</span>
+            <span className="question-content-label">{question.fonteUrl ? "Enunciado adaptado" : "Enunciado"}</span>
             <div className="question-statement">{question.enunciado}</div>
+            {question.fonteUrl && (
+              <a className="question-source-link" href={question.fonteUrl} target="_blank" rel="noreferrer">
+                Prova original · questão {question.numeroOriginal}
+              </a>
+            )}
           </section>
 
           <div className="question-options">
