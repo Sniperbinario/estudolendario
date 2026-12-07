@@ -6,9 +6,7 @@ export default {
       "banca": "VUNESP",
       "ano": 2026,
       "prova": "Jardinópolis · Oficial de Administração",
-      "referenciaQuestao": "Q4295906",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/2cc3a516-ad",
       "correta": 4,
       "enunciado": "Qual afirmação descreve corretamente uma característica dos modelos de administração pública?",
       "alternativas": [
@@ -26,9 +24,7 @@ export default {
       "banca": "FCC",
       "ano": 2026,
       "prova": "SEFAZ-CE · Auditor Fiscal",
-      "referenciaQuestao": "Q4221370",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/7816cd90-91",
       "correta": 1,
       "enunciado": "No contexto da reforma administrativa conduzida nos anos 1990, qual medida exemplifica a publicização?",
       "alternativas": [
@@ -46,9 +42,7 @@ export default {
       "banca": "VUNESP",
       "ano": 2026,
       "prova": "UENP · Administrador",
-      "referenciaQuestao": "Q4385731",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/2f94e34c-c9",
       "correta": 4,
       "enunciado": "Um governo organiza carreiras especializadas, profissionaliza seu pessoal e padroniza rotinas para obter previsibilidade. Qual modelo orienta esse desenho?",
       "alternativas": [
@@ -66,9 +60,7 @@ export default {
       "banca": "FGV",
       "ano": 2024,
       "prova": "AL-SC · Analista Legislativo III · Administrador",
-      "referenciaQuestao": "Q2485961",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/aaf68730-13",
       "correta": 3,
       "enunciado": "Avalie as proposições sobre o Estado regulador.\n\nI. As agências são criadas para dificultar a defesa da concorrência e a participação social no controle de serviços.\nII. Na tradição norte-americana, a intervenção regulatória pode ocorrer diante de ameaça ao bem-estar social ou ao funcionamento do mercado.\nIII. A caracterização adotada na prova atribui à tradição europeia intervenção pública mais intensa para fortalecer as economias nacionais ante a concorrência externa.\n\nQuais proposições estão corretas?",
       "alternativas": [
@@ -86,9 +78,7 @@ export default {
       "banca": "FGV",
       "ano": 2019,
       "prova": "DPE-RJ · Técnico Superior Especializado · Economia",
-      "referenciaQuestao": "Q983514",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/ce0cf29e-65",
       "correta": 3,
       "enunciado": "No modelo de Estado regulador, qual medida destoa das finalidades regulatórias listadas pela banca?",
       "alternativas": [
@@ -106,9 +96,7 @@ export default {
       "banca": "CONSULPAM",
       "ano": 2025,
       "prova": "CONAB · Analista · Administração",
-      "referenciaQuestao": "Q3497606",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/3952bf79-63",
       "correta": 0,
       "enunciado": "Uma reforma segue a Nova Administração Pública. Qual conjunto de medidas é compatível com essa corrente?",
       "alternativas": [
@@ -126,9 +114,7 @@ export default {
       "banca": "CEBRASPE",
       "ano": 2026,
       "prova": "SEMA-AM · Analista Ambiental · Administração",
-      "referenciaQuestao": "Q3933779",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/81a054d6-1f",
       "correta": 4,
       "enunciado": "Julgue três interpretações sobre a evolução do Estado brasileiro.\n\nI. A burocracia do período autoritário apoiou a industrialização com quadros técnicos estatais, em coexistência com práticas patrimonialistas.\nII. A expansão dos direitos sociais na redemocratização conviveu com estruturas administrativas fragmentadas e pouco permeáveis à sociedade.\nIII. O modelo regulador desloca parte da operação direta para agentes privados e fortalece a indução e a fiscalização pelo Estado.\n\nQual é a combinação correta?",
       "alternativas": [
@@ -148,9 +134,7 @@ export default {
       "banca": "FAU",
       "ano": 2026,
       "prova": "Câmara de Nova Prata do Iguaçu · Contador",
-      "referenciaQuestao": "Q4449669",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/514c3391-e2",
       "correta": 4,
       "enunciado": "Qual descrição apresenta corretamente a Contabilidade como ciência social aplicada?",
       "alternativas": [
@@ -168,9 +152,7 @@ export default {
       "banca": "FAU",
       "ano": 2026,
       "prova": "Câmara de Nova Prata do Iguaçu · Contador",
-      "referenciaQuestao": "Q4449665",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/51443734-e2",
       "correta": 1,
       "enunciado": "Que nome recebem, na doutrina contábil, as organizações que administram pessoas e patrimônio para uma finalidade definida?",
       "alternativas": [
@@ -188,9 +170,7 @@ export default {
       "banca": "FAU",
       "ano": 2026,
       "prova": "Câmara de Nova Prata do Iguaçu · Contador",
-      "referenciaQuestao": "Q4449663",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/513f5bbb-e2",
       "correta": 4,
       "enunciado": "Qual opção expressa o objetivo da Contabilidade?",
       "alternativas": [
@@ -208,9 +188,7 @@ export default {
       "banca": "FAU",
       "ano": 2026,
       "prova": "Câmara de Nova Prata do Iguaçu · Contador",
-      "referenciaQuestao": "Q4449657",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/51332015-e2",
       "correta": 2,
       "enunciado": "Ao distinguir objeto, método e finalidade, o que se identifica como objeto da Contabilidade?",
       "alternativas": [
@@ -228,9 +206,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "CFC · 2º Exame de Suficiência",
-      "referenciaQuestao": "Q4374155",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/825a50f8-c7",
       "correta": 3,
       "enunciado": "Uma companhia abriu o capital e discute para quem publica relatórios financeiros de propósito geral. Qual conclusão está de acordo com a Estrutura Conceitual?",
       "alternativas": [
@@ -248,9 +224,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "CFC · Qualificação Técnica Geral",
-      "referenciaQuestao": "Q4368128",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/0ba1d955-c3",
       "correta": 2,
       "enunciado": "Julgue as afirmações sobre relatórios financeiros de propósito geral.\n\nI. Investidores e credores são usuários primários, e muitos deles não podem exigir relatórios sob medida.\nII. A avaliação da administração dos recursos da empresa fica fora do escopo do relatório.\nIII. O uso da informação para decidir sobre a oferta de recursos inclui decisões de voto que afetam a gestão.\n\nQual é a sequência?",
       "alternativas": [
@@ -268,9 +242,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "CFC · 2º Exame de Suficiência",
-      "referenciaQuestao": "Q4374150",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/824e041c-c7",
       "correta": 3,
       "enunciado": "Uma empresa em dificuldade pede ao contador que reduza a transparência dos relatórios para evitar perguntas de financiadores. Qual posição é coerente com a função social da profissão?",
       "alternativas": [
@@ -288,9 +260,7 @@ export default {
       "banca": "FGV",
       "ano": 2024,
       "prova": "SES-MT · Contador",
-      "referenciaQuestao": "Q2475546",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/a1e66c9e-0b",
       "correta": 1,
       "enunciado": "Pelo CPC 00 (R2), sob qual perspectiva as demonstrações contábeis apresentam as operações e acontecimentos da organização?",
       "alternativas": [
@@ -308,9 +278,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "AL-RO · Analista Legislativo · Contabilidade",
-      "referenciaQuestao": "Q3881840",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/2f1f7143-08",
       "correta": 1,
       "enunciado": "Pessoas de fora da empresa podem aproveitar um relatório financeiro geral. Qual par representa usuários aos quais esse relatório se destina prioritariamente, conforme o CPC 00 (R2)?",
       "alternativas": [
@@ -330,9 +298,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "TJ-SC · Analista Jurídico",
-      "referenciaQuestao": "Q4150694",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/471b2e1f-75",
       "correta": 0,
       "enunciado": "Uma lei estadual de iniciativa parlamentar estabelece uma política prestacional e gera despesa. A matéria não trata de estrutura ou atribuições dos órgãos nem do regime dos servidores. Há vício de iniciativa?",
       "alternativas": [
@@ -350,9 +316,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "MPE-RJ · Promotor de Justiça",
-      "referenciaQuestao": "Q4088329",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/a446174d-5e",
       "correta": 1,
       "enunciado": "Examine o controle judicial de políticas públicas.\n\nI. A revisão judicial pode gerar custos institucionais e interferir indevidamente em decisões administrativas legítimas.\nII. Para corrigir ausência ou deficiência grave de serviço ligado a direitos fundamentais, o Judiciário pode indicar objetivos e exigir que a Administração formule um plano.\nIII. Em ações individuais, a tutela de direitos fundamentais sempre prescinde de consideração sobre o impacto nas finanças públicas ou no funcionamento da Administração.\n\nQuais itens estão corretos?",
       "alternativas": [
@@ -370,9 +334,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "AL-RO · Analista Legislativo · Apoio à Advocacia Geral",
-      "referenciaQuestao": "Q3883091",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/1c1f37a4-08",
       "correta": 0,
       "enunciado": "Um estado quer exigir aprovação parlamentar para toda nomeação de dirigentes de autarquias, fundações públicas e sociedades de economia mista. Qual avaliação cabe à proposta tal como formulada?",
       "alternativas": [
@@ -390,9 +352,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "ALERJ · Especialista Legislativo",
-      "referenciaQuestao": "Q3881045",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/ed55083a-07",
       "correta": 3,
       "enunciado": "Uma comissão temporária da Assembleia Legislativa pretende obrigar o governador a comparecer para prestar esclarecimentos. Qual alternativa descreve esse caso?",
       "alternativas": [
@@ -410,9 +370,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "ALERJ · Especialista Legislativo · Administração Geral",
-      "referenciaQuestao": "Q3879510",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/d851d78b-07",
       "correta": 1,
       "enunciado": "O Legislativo estadual pretende atribuir ao governador a edição de uma lei delegada. Qual requisito decorre do modelo constitucional de delegação?",
       "alternativas": [
@@ -430,9 +388,7 @@ export default {
       "banca": "FGV",
       "ano": 2026,
       "prova": "PC-PI · Perito Criminal",
-      "referenciaQuestao": "Q3847181",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/60f80961-fb",
       "correta": 3,
       "enunciado": "O presidente indica uma pessoa para uma vaga no STF. Como ocorre a aprovação parlamentar exigida antes da nomeação?",
       "alternativas": [
@@ -450,9 +406,7 @@ export default {
       "banca": "FGV",
       "ano": 2025,
       "prova": "CGE-SP · Auditor Estadual de Controle",
-      "referenciaQuestao": "Q3780430",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/774ca244-e0",
       "correta": 0,
       "enunciado": "Uma comissão da Câmara dos Deputados quer convocar, por assunto determinado, um ministro de Estado, um ministro do STJ e o diretor de um presídio estadual. Por sua competência constitucional de convocação, a comissão pode obrigar a comparecer:",
       "alternativas": [
@@ -470,9 +424,7 @@ export default {
       "banca": "IASPE",
       "ano": 2026,
       "prova": "UNIFAI · Analista Jurídico",
-      "referenciaQuestao": "Q4391240",
       "fonte": "Adaptação de questão de prova",
-      "fonteUrl": "https://www.qconcursos.com/questoes-de-concursos/questoes/eb8894cf-cc",
       "correta": 0,
       "enunciado": "Qual hipótese respeita os limites constitucionais à delegação de atribuições do Presidente da República?",
       "alternativas": [
