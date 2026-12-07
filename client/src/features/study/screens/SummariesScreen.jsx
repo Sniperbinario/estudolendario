@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StudyIcon } from "../components/StudyIcon";
 import SummaryFilesPanel from "../components/SummaryFilesPanel";
 import MindMapEditor from "../components/MindMapEditor";
+import SummaryRichText from "../components/SummaryRichText";
+
+const searchText = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 const fields = [
   ["conceito", "Conceito central", "Explique o tópico com suas próprias palavras."],
@@ -28,8 +31,24 @@ export default function SummariesScreen({
   const [session, setSession] = useState({ total: "", hits: "" });
   const [error, setError] = useState({ questao: "", erro: "", correto: "" });
   const [subjectMenuOpen, setSubjectMenuOpen] = useState(false);
+  const [subjectQuery, setSubjectQuery] = useState("");
+  const [topicsHidden, setTopicsHidden] = useState(false);
+  const subjectPicker = useRef(null);
+  const subjectTrigger = useRef(null);
+  const subjectSearch = useRef(null);
+  const visibleSubjects = subjects.filter((item) => searchText(item.nome).includes(searchText(subjectQuery)));
 
-  useEffect(() => setDraft(currentSummary), [key, summaries]);
+  useEffect(() => setDraft(currentSummary), [key, summaries[key]]);
+
+  useEffect(() => {
+    if (!subjectMenuOpen) return;
+    subjectSearch.current?.focus();
+    function closeOutside(event) {
+      if (!subjectPicker.current?.contains(event.target)) setSubjectMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [subjectMenuOpen]);
 
   if (loading) return <main className="study-page summary-loading"><span /><p>Carregando seus resumos...</p></main>;
 
@@ -47,6 +66,14 @@ export default function SummariesScreen({
     setError({ questao: "", erro: "", correto: "" });
   };
 
+  function chooseSubject(name) {
+    onSelectSubject(name);
+    onSelectTopic("");
+    setTopicsHidden(false);
+    setSubjectMenuOpen(false);
+    subjectTrigger.current?.focus();
+  }
+
   return (
     <main className="study-page summaries-page">
       <header className="study-page__header">
@@ -59,16 +86,27 @@ export default function SummariesScreen({
           <span className="summary-subject-picker__mark"><StudyIcon name="book" size={20} /></span>
           <div><span>Matéria ativa</span><strong>{subject || "Escolha uma matéria"}</strong></div>
         </div>
-        <div className="summary-subject-picker__select">
+        <div className="summary-subject-picker__select" ref={subjectPicker} onKeyDown={(event) => {
+          if (event.key === "Escape" && subjectMenuOpen) {
+            setSubjectMenuOpen(false);
+            subjectTrigger.current?.focus();
+          }
+        }}>
           <span>Trocar matéria</span>
-          <button className="summary-subject-picker__trigger" type="button" aria-haspopup="listbox" aria-expanded={subjectMenuOpen} onClick={() => setSubjectMenuOpen((value) => !value)}>
+          <button ref={subjectTrigger} className="summary-subject-picker__trigger" type="button" aria-expanded={subjectMenuOpen} onClick={() => { setSubjectQuery(""); setSubjectMenuOpen((value) => !value); }}>
             <strong>{subject || "Selecione uma matéria do edital"}</strong>
             <StudyIcon name="chevron" size={17} />
           </button>
           {subjectMenuOpen && (
-            <div className="summary-subject-menu" role="listbox">
-              {subjects.map((item) => (
-                <button className={subject === item.nome ? "is-active" : ""} type="button" role="option" aria-selected={subject === item.nome} key={item.nome} onClick={() => { onSelectSubject(item.nome); onSelectTopic(""); setSubjectMenuOpen(false); }}>
+            <div className="summary-subject-menu">
+              <div className="summary-subject-menu__search">
+                <input ref={subjectSearch} type="search" placeholder="Pesquisar matéria…" aria-label="Pesquisar matéria" value={subjectQuery} onChange={(event) => setSubjectQuery(event.target.value)} onKeyDown={(event) => {
+                  if (event.key === "Enter" && visibleSubjects.length === 1) chooseSubject(visibleSubjects[0].nome);
+                }} />
+              </div>
+              {visibleSubjects.length === 0 && <p className="summary-subject-menu__empty" role="status">Nenhuma matéria encontrada.</p>}
+              {visibleSubjects.map((item) => (
+                <button className={subject === item.nome ? "is-active" : ""} type="button" aria-pressed={subject === item.nome} key={item.nome} onClick={() => chooseSubject(item.nome)}>
                   <span>{item.nome.trim().slice(0, 2).toUpperCase()}</span>
                   <strong>{item.nome}</strong>
                   {subject === item.nome && <StudyIcon name="check" size={15} />}
@@ -80,8 +118,8 @@ export default function SummariesScreen({
       </section>
 
       {subject ? (
-        <div className={`summary-workspace ${tab === "mapa" ? "is-map-mode" : ""}`}>
-          <aside className="summary-topics">
+        <div className={`summary-workspace ${tab === "mapa" ? "is-map-mode" : ""} ${topic && topicsHidden ? "is-wide-editor" : ""}`}>
+          <aside className="summary-topics" id="summary-topics-panel" hidden={Boolean(topic && topicsHidden)}>
             <div><span>Tópicos da matéria</span><b>{topics.length}</b></div>
             <nav>
               {topics.map((item, index) => {
@@ -102,7 +140,7 @@ export default function SummariesScreen({
               <div className="summary-editor__empty"><StudyIcon name="note" size={26} /><h2>Selecione um tópico</h2><p>As anotações, sessões de questões e erros ficam organizados por assunto.</p></div>
             ) : (
               <>
-                <header className="summary-editor__header"><div><span>{subject}</span><h2>{topic}</h2></div><span>{completedTopics.has(key) ? "Tópico concluído" : "Em estudo"}</span></header>
+                <header className="summary-editor__header"><div><span>{subject}</span><h2>{topic}</h2></div><span>{completedTopics.has(key) ? "Tópico concluído" : "Em estudo"}</span><button className="summary-topics-toggle" type="button" aria-controls="summary-topics-panel" aria-expanded={!topicsHidden} onClick={() => setTopicsHidden((value) => !value)}><StudyIcon name="list" size={16} />{topicsHidden ? "Mostrar tópicos" : "Recolher tópicos"}</button></header>
                 <div className="summary-tabs">
                   {[["resumo", "note", "Resumo"], ["arquivos", "file", "PDFs"], ["mapa", "sparkles", "Mapa mental"], ["questoes", "questions", "Questões"], ["caderno", "alert", "Erros"]].map(([id, icon, label]) => <button className={tab === id ? "is-active" : ""} key={id} onClick={() => onChangeTab(id)}><StudyIcon name={icon} size={15} />{label}</button>)}
                 </div>
@@ -114,7 +152,19 @@ export default function SummariesScreen({
                       <button className="study-button study-button--primary" disabled={saveStatus === "salvando"} onClick={() => onSaveSummary(key, draft)}><StudyIcon name="save" size={15} />{saveStatus === "salvando" ? "Salvando..." : saveStatus === "salvo" ? "Salvo com segurança" : saveStatus === "conflito" ? "Tentar novamente" : saveStatus === "erro" ? "Tentar novamente" : "Salvar resumo"}</button>
                     </div>
                     {fields.map(([field, label, placeholder]) => (
-                      <label key={field}><span>{label}</span><textarea rows={field === "livre" ? 6 : 4} value={draft[field] || ""} placeholder={placeholder} onChange={(event) => setDraft((value) => ({ ...value, [field]: event.target.value }))} /></label>
+                      <SummaryRichText
+                        key={`${key}:${field}`}
+                        label={label}
+                        placeholder={placeholder}
+                        text={draft[field] || ""}
+                        html={draft.formatacao?.[field]}
+                        disabled={saveStatus === "salvando"}
+                        onChange={({ text, html }) => setDraft((value) => ({
+                          ...value,
+                          [field]: text,
+                          formatacao: { ...value.formatacao, [field]: html },
+                        }))}
+                      />
                     ))}
                   </div>
                 )}
