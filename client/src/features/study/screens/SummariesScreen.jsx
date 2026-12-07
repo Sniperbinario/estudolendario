@@ -152,6 +152,7 @@ export default function SummariesScreen({
 
                 {tab === "mapa" && (
                   <MindMapEditor
+                    key={`${examId}:${key}`}
                     value={draft.mapaMental}
                     subject={subject}
                     topic={topic}

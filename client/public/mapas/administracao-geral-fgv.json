@@ -1,0 +1,725 @@
+{
+  "schemaVersion": 1,
+  "type": "mindmap",
+  "title": "Administração Geral: teorias da administração para a FGV",
+  "subject": "Administração Geral",
+  "root": {
+    "id": "administracao-geral",
+    "label": "Teorias da administração",
+    "children": [
+      {
+        "id": "abordagem-classica",
+        "label": "Abordagem Clássica",
+        "color": "#2563EB",
+        "children": [
+          {
+            "id": "abordagem-classica-1",
+            "label": "Base comum",
+            "children": [
+              {
+                "id": "abordagem-classica-1-1",
+                "label": "Administração Científica e Teoria Clássica",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-1-2",
+                "label": "Sistema fechado nas duas teorias",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-1-3",
+                "label": "Objetivo comum: eficiência organizacional",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "abordagem-classica-2",
+            "label": "Taylor: Administração Científica",
+            "children": [
+              {
+                "id": "abordagem-classica-2-1",
+                "label": "Ênfase nas tarefas; abordagem analítica",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-2-2",
+                "label": "Homo economicus: incentivo financeiro",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-2-3",
+                "label": "PPCE",
+                "children": [
+                  {
+                    "id": "abordagem-classica-2-3-1",
+                    "label": "Planejamento e preparo",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-3-2",
+                    "label": "Controle e execução",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "abordagem-classica-2-4",
+                "label": "Organização Racional do Trabalho (ORT)",
+                "children": [
+                  {
+                    "id": "abordagem-classica-2-4-1",
+                    "label": "Tempos e movimentos: eliminar movimentos desnecessários",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-2",
+                    "label": "Estudo da fadiga humana",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-3",
+                    "label": "Divisão do trabalho e especialização",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-4",
+                    "label": "Desenho de cargos e tarefas",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-5",
+                    "label": "Incentivos salariais",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-6",
+                    "label": "Condições ambientais de trabalho",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-7",
+                    "label": "Padronização",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-2-4-8",
+                    "label": "Supervisão funcional: vários supervisores especializados",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "abordagem-classica-2-5",
+                "label": "Críticas: mecanicismo, superespecialização e visão limitada",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "abordagem-classica-3",
+            "label": "Fayol: Teoria Clássica",
+            "children": [
+              {
+                "id": "abordagem-classica-3-1",
+                "label": "Ênfase na estrutura; abordagem sintética",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-3-2",
+                "label": "Homo economicus",
+                "children": []
+              },
+              {
+                "id": "abordagem-classica-3-3",
+                "label": "POC³: cinco funções administrativas",
+                "children": [
+                  {
+                    "id": "abordagem-classica-3-3-1",
+                    "label": "Prever e organizar",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-3-3-2",
+                    "label": "Comandar, coordenar e controlar",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "abordagem-classica-3-4",
+                "label": "Seis funções básicas da organização",
+                "children": [
+                  {
+                    "id": "abordagem-classica-3-4-1",
+                    "label": "Técnica, comercial e financeira",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-3-4-2",
+                    "label": "Segurança, contábil e administrativa",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "abordagem-classica-3-5",
+                "label": "14 princípios: agrupamento para revisão",
+                "children": [
+                  {
+                    "id": "abordagem-classica-3-5-1",
+                    "label": "Autoridade (5)",
+                    "children": [
+                      {
+                        "id": "abordagem-classica-3-5-1-1",
+                        "label": "Autoridade e responsabilidade",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-1-2",
+                        "label": "Unidade de comando",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-1-3",
+                        "label": "Unidade de direção",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-1-4",
+                        "label": "Centralização",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-1-5",
+                        "label": "Cadeia escalar: linha de autoridade do topo à base",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "abordagem-classica-3-5-2",
+                    "label": "Organização (4)",
+                    "children": [
+                      {
+                        "id": "abordagem-classica-3-5-2-1",
+                        "label": "Divisão do trabalho",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-2-2",
+                        "label": "Disciplina",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-2-3",
+                        "label": "Ordem",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-2-4",
+                        "label": "Interesse geral acima do individual",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "abordagem-classica-3-5-3",
+                    "label": "Pessoas (5)",
+                    "children": [
+                      {
+                        "id": "abordagem-classica-3-5-3-1",
+                        "label": "Remuneração",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-3-2",
+                        "label": "Equidade",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-3-3",
+                        "label": "Estabilidade",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-3-4",
+                        "label": "Iniciativa",
+                        "children": []
+                      },
+                      {
+                        "id": "abordagem-classica-3-5-3-5",
+                        "label": "Espírito de equipe",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "abordagem-classica-3-6",
+                "label": "Unidades: diferença",
+                "children": [
+                  {
+                    "id": "abordagem-classica-3-6-1",
+                    "label": "Comando: cada empregado recebe ordens de um superior",
+                    "children": []
+                  },
+                  {
+                    "id": "abordagem-classica-3-6-2",
+                    "label": "Direção: um chefe e um plano por objetivo comum",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ford",
+        "label": "Fordismo",
+        "color": "#64748B",
+        "children": [
+          {
+            "id": "ford-1",
+            "label": "Ford: modelo de produção",
+            "children": []
+          },
+          {
+            "id": "ford-2",
+            "label": "Produção em massa e linha de montagem móvel",
+            "children": []
+          },
+          {
+            "id": "ford-3",
+            "label": "IEP",
+            "children": [
+              {
+                "id": "ford-3-1",
+                "label": "Intensificação: reduzir o tempo de produção",
+                "children": []
+              },
+              {
+                "id": "ford-3-2",
+                "label": "Economicidade: minimizar estoque de matérias-primas",
+                "children": []
+              },
+              {
+                "id": "ford-3-3",
+                "label": "Produtividade: ampliar a capacidade produtiva do trabalhador",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mayo",
+        "label": "Relações Humanas: Elton Mayo",
+        "color": "#0F766E",
+        "children": [
+          {
+            "id": "mayo-1",
+            "label": "Ênfase nas pessoas e nos fatores psicológicos",
+            "children": []
+          },
+          {
+            "id": "mayo-2",
+            "label": "Hawthorne",
+            "children": [
+              {
+                "id": "mayo-2-1",
+                "label": "Investigou inicialmente iluminação e produtividade",
+                "children": []
+              },
+              {
+                "id": "mayo-2-2",
+                "label": "Integração e comportamento do grupo influenciam a produtividade",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mayo-3",
+            "label": "Homo social",
+            "children": [
+              {
+                "id": "mayo-3-1",
+                "label": "Integração, aprovação e reconhecimento",
+                "children": []
+              },
+              {
+                "id": "mayo-3-2",
+                "label": "Recompensas simbólicas e aspectos emocionais",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "mayo-4",
+            "label": "Grupos informais: surgem espontaneamente por afinidade",
+            "children": []
+          },
+          {
+            "id": "mayo-5",
+            "label": "Supervisão cooperativa",
+            "children": []
+          },
+          {
+            "id": "mayo-6",
+            "label": "Tarefas repetitivas podem prejudicar o desempenho",
+            "children": []
+          },
+          {
+            "id": "mayo-7",
+            "label": "Críticas: idealização, foco informal excessivo e manipulação",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "weber",
+        "label": "Burocracia: Max Weber",
+        "color": "#B45309",
+        "children": [
+          {
+            "id": "weber-1",
+            "label": "Modelo ideal: racionalidade, eficiência e previsibilidade",
+            "children": []
+          },
+          {
+            "id": "weber-2",
+            "label": "TCR: tipos de dominação",
+            "children": [
+              {
+                "id": "weber-2-1",
+                "label": "Tradicional: costumes",
+                "children": []
+              },
+              {
+                "id": "weber-2-2",
+                "label": "Carismática: qualidades do líder",
+                "children": []
+              },
+              {
+                "id": "weber-2-3",
+                "label": "Racional-legal: normas; fundamento da burocracia",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "weber-3",
+            "label": "Características do modelo",
+            "children": [
+              {
+                "id": "weber-3-1",
+                "label": "Autoridade do cargo e impessoalidade",
+                "children": []
+              },
+              {
+                "id": "weber-3-2",
+                "label": "Hierarquia e divisão racional do trabalho",
+                "children": []
+              },
+              {
+                "id": "weber-3-3",
+                "label": "Comunicação formal, escrita e padronizada",
+                "children": []
+              },
+              {
+                "id": "weber-3-4",
+                "label": "Seleção e promoção por mérito e competência técnica",
+                "children": []
+              },
+              {
+                "id": "weber-3-5",
+                "label": "Especialização e profissionalização",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "weber-4",
+            "label": "Disfunções",
+            "children": [
+              {
+                "id": "weber-4-1",
+                "label": "Formalismo excessivo e lentidão",
+                "children": []
+              },
+              {
+                "id": "weber-4-2",
+                "label": "Rigidez, conformismo e resistência a mudanças",
+                "children": []
+              },
+              {
+                "id": "weber-4-3",
+                "label": "Despersonalização das relações",
+                "children": []
+              },
+              {
+                "id": "weber-4-4",
+                "label": "Inversão entre meios e fins: regras acima dos objetivos",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "estruturalista",
+        "label": "Estruturalista: Etzioni e Thompson",
+        "color": "#BE185D",
+        "children": [
+          {
+            "id": "estruturalista-1",
+            "label": "Estrutura e ambiente externo: sistema aberto",
+            "children": []
+          },
+          {
+            "id": "estruturalista-2",
+            "label": "Síntese: Clássica, Relações Humanas e Burocracia",
+            "children": []
+          },
+          {
+            "id": "estruturalista-3",
+            "label": "Abordagem múltipla",
+            "children": [
+              {
+                "id": "estruturalista-3-1",
+                "label": "Organização formal e informal",
+                "children": []
+              },
+              {
+                "id": "estruturalista-3-2",
+                "label": "Recompensas materiais, sociais e simbólicas",
+                "children": []
+              },
+              {
+                "id": "estruturalista-3-3",
+                "label": "Níveis hierárquicos e tipos de organização",
+                "children": []
+              },
+              {
+                "id": "estruturalista-3-4",
+                "label": "Intraorganizacional: dentro da organização",
+                "children": []
+              },
+              {
+                "id": "estruturalista-3-5",
+                "label": "Interorganizacional: entre organizações",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "estruturalista-4",
+            "label": "Homem organizacional",
+            "children": [
+              {
+                "id": "estruturalista-4-1",
+                "label": "Exerce papéis em diferentes organizações",
+                "children": []
+              },
+              {
+                "id": "estruturalista-4-2",
+                "label": "Flexibilidade e cooperação",
+                "children": []
+              },
+              {
+                "id": "estruturalista-4-3",
+                "label": "FTAD: flexibilidade, tolerância às frustrações, adiamento de recompensas e desejo de realização",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "neoclassica",
+        "label": "Neoclássica: Peter Drucker",
+        "color": "#0369A1",
+        "children": [
+          {
+            "id": "neoclassica-1",
+            "label": "PRPOE",
+            "children": [
+              {
+                "id": "neoclassica-1-1",
+                "label": "Prática administrativa",
+                "children": []
+              },
+              {
+                "id": "neoclassica-1-2",
+                "label": "Reafirmação dos clássicos",
+                "children": []
+              },
+              {
+                "id": "neoclassica-1-3",
+                "label": "Princípios gerais de administração",
+                "children": []
+              },
+              {
+                "id": "neoclassica-1-4",
+                "label": "Objetivos e resultados",
+                "children": []
+              },
+              {
+                "id": "neoclassica-1-5",
+                "label": "Ecletismo: contribuições de outras teorias com base clássica",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "neoclassica-2",
+            "label": "PODC",
+            "children": [
+              {
+                "id": "neoclassica-2-1",
+                "label": "Planejamento: objetivos e estratégias",
+                "children": []
+              },
+              {
+                "id": "neoclassica-2-2",
+                "label": "Organização: recursos e responsabilidades",
+                "children": []
+              },
+              {
+                "id": "neoclassica-2-3",
+                "label": "Direção: liderança e motivação",
+                "children": []
+              },
+              {
+                "id": "neoclassica-2-4",
+                "label": "Controle: desempenho e correção de desvios",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "neoclassica-3",
+            "label": "DEHA: organização formal",
+            "children": [
+              {
+                "id": "neoclassica-3-1",
+                "label": "Divisão do trabalho e especialização",
+                "children": []
+              },
+              {
+                "id": "neoclassica-3-2",
+                "label": "Hierarquia",
+                "children": []
+              },
+              {
+                "id": "neoclassica-3-3",
+                "label": "Amplitude: número de subordinados diretos",
+                "children": []
+              },
+              {
+                "id": "neoclassica-3-4",
+                "label": "Maior amplitude tende a reduzir níveis hierárquicos",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "neoclassica-4",
+            "label": "Resultados e decisões",
+            "children": [
+              {
+                "id": "neoclassica-4-1",
+                "label": "Eficiência: uso adequado dos recursos",
+                "children": []
+              },
+              {
+                "id": "neoclassica-4-2",
+                "label": "Eficácia: alcance dos objetivos",
+                "children": []
+              },
+              {
+                "id": "neoclassica-4-3",
+                "label": "APO: Administração por Objetivos",
+                "children": []
+              },
+              {
+                "id": "neoclassica-4-4",
+                "label": "Centralização e descentralização",
+                "children": []
+              },
+              {
+                "id": "neoclassica-4-5",
+                "label": "Planejamento estratégico, tático e operacional",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "revisao-fgv",
+        "label": "Revisão FGV: diferenças e pegadinhas",
+        "color": "#536779",
+        "children": [
+          {
+            "id": "revisao-fgv-1",
+            "label": "Tarefas e supervisão funcional indicam Taylor",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-2",
+            "label": "Estrutura e unidade de comando indicam Fayol",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-3",
+            "label": "Comando trata de subordinação; direção trata de objetivo e plano",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-4",
+            "label": "Produção em massa e IEP indicam Ford",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-5",
+            "label": "Incentivo financeiro: homo economicus; reconhecimento: homo social",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-6",
+            "label": "Fayol: coordenação; Weber: normas e impessoalidade",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-7",
+            "label": "Formalização é característica; formalismo excessivo é disfunção",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-8",
+            "label": "Em Weber, o cargo detém a autoridade; o carisma caracteriza outra dominação",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-9",
+            "label": "Estruturalista amplia a análise; Neoclássica enfatiza a prática e os resultados",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-10",
+            "label": "POC³ tem cinco funções de Fayol; PODC tem quatro funções neoclássicas",
+            "children": []
+          },
+          {
+            "id": "revisao-fgv-11",
+            "label": "Confundir economia de recursos com cumprimento da meta troca eficiência por eficácia",
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { StudyIcon } from "./StudyIcon";
 import { askLia } from "../services/studyApi";
 import { createMindMapPdf } from "../services/mindMapPdf";
+import { administrationFgvPath, toEditableMindMap } from "../services/mindMapResource";
 
 const colors = ["blue", "mint", "violet", "coral", "sky"];
 const NODE_WIDTH = 185;
@@ -150,8 +151,29 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [focus, setFocus] = useState("");
   const [message, setMessage] = useState("");
+  const [loadingReference, setLoadingReference] = useState(false);
   const editorRef = useRef(null);
   const dragRef = useRef(null);
+  const hasReference = subject === "Administração Geral" && topic === "Teoria da administração e das organizações";
+
+  async function openReference() {
+    if ((value?.nodes?.length || map.nodes.length > 1 || map.nodes[0]?.text !== topic)
+      && !window.confirm("Abrir o mapa FGV no editor? Use Salvar mapa somente se quiser guardar esta versão no tópico.")) return;
+    setLoadingReference(true);
+    try {
+      const response = await fetch(administrationFgvPath);
+      if (!response.ok) throw new Error("Mapa indisponível");
+      const next = toEditableMindMap(await response.json());
+      setMap(next);
+      setSelectedId(next.nodes[0].id);
+      setZoom(suggestedZoom(next.nodes.length));
+      setMessage("Mapa FGV aberto para revisão. Clique em Salvar mapa para guardar uma cópia no tópico.");
+    } catch {
+      setMessage("Não foi possível abrir o mapa FGV. Tente novamente em instantes.");
+    } finally {
+      setLoadingReference(false);
+    }
+  }
 
   useEffect(() => {
     const next = normalizedMap(value, topic);
@@ -321,6 +343,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
       <header className="mindmap-toolbar">
         <div><span>Mapa do tópico</span><strong>{map.nodes.length} blocos</strong></div>
         <div className="mindmap-toolbar__actions">
+          {hasReference && <button type="button" disabled={loadingReference || generating || saveStatus === "salvando"} onClick={openReference}><StudyIcon name="book" size={15} /> {loadingReference ? "Abrindo…" : "Abrir mapa FGV"}</button>}
           <button onClick={() => setInspectorOpen((value) => !value)}><StudyIcon name="edit" size={15} /> {inspectorOpen ? "Fechar edição" : "Editar bloco"}</button>
           <button onClick={organizeAutomatically}><StudyIcon name="repeat" size={15} /> Organizar</button>
           <button disabled={!selected?.parentId} onClick={removeSelected}><StudyIcon name="trash" size={15} /> Excluir</button>
@@ -359,7 +382,7 @@ export default function MindMapEditor({ value, subject, topic, summary, onSave, 
               return (
                 <div
                   className={`mindmap-node tone-${colors[index % colors.length]} ${selectedId === node.id ? "is-selected" : ""} ${node.parentId == null ? "is-root" : ""}`}
-                  style={{ left: position.x, top: position.y }}
+                  style={{ left: position.x, top: position.y, borderColor: !selectedId || selectedId !== node.id ? node.color : undefined }}
                   key={node.id}
                   role="button"
                   tabIndex="0"
