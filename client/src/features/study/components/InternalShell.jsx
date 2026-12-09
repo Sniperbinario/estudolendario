@@ -1,40 +1,52 @@
 import { useEffect, useMemo, useState } from "react";
 import { Brand } from "../../marketing/components/Brand";
 import { StudyIcon } from "./StudyIcon";
+import "../styles/redesign.css";
 
+// Each group has its own accent ("tone") so every area of the app gets its own color.
 const groups = [
   {
-    label: "Visão geral",
+    label: null,
+    tone: "blue",
     items: [
       { screen: "modulos", icon: "home", label: "Início" },
       { screen: "editalCompleto", icon: "file", label: "Edital" },
     ],
   },
   {
-    label: "Planejamento",
+    label: "Estudar",
+    tone: "mint",
     items: [
-      { screen: "gerarCronograma", icon: "sparkles", label: "Gerar cronograma" },
-      { screen: "meuCronograma", icon: "calendar", label: "Meu cronograma" },
+      { screen: "escolherMateria", icon: "questions", label: "Questões" },
+      { screen: "flashcards", icon: "cards", label: "Flashcards" },
+      { screen: "simulados", icon: "target", label: "Simulados" },
+      { screen: "resumos", icon: "note", label: "Meus resumos" },
+    ],
+  },
+  {
+    label: "Plano",
+    tone: "blue",
+    items: [
+      { screen: "meuCronograma", icon: "calendar", label: "Cronograma" },
+      { screen: "revisao", icon: "repeat", label: "Revisões" },
       { screen: "pendencias", icon: "alert", label: "Pendências" },
     ],
   },
   {
-    label: "Prática",
-    items: [
-      { screen: "escolherMateria", icon: "questions", label: "Questões" },
-      { screen: "flashcards", icon: "cards", label: "Flashcards" },
-      { screen: "resumos", icon: "note", label: "Meus resumos" },
-      { screen: "cronometro", icon: "timer", label: "Cronômetro" },
-      { screen: "simulados", icon: "target", label: "Simulados" },
-      { screen: "revisao", icon: "repeat", label: "Revisões" },
-    ],
-  },
-  {
-    label: "Acompanhamento",
+    label: "Evolução",
+    tone: "violet",
     items: [
       { screen: "desempenho", icon: "chart", label: "Indicadores" },
     ],
   },
+];
+
+// Bottom tab bar on phones: the screens used every day, plus "Mais" to open the full menu.
+const tabs = [
+  { screen: "modulos", icon: "home", label: "Início" },
+  { screen: "escolherMateria", icon: "questions", label: "Questões" },
+  { screen: "meuCronograma", icon: "calendar", label: "Plano" },
+  { screen: "revisao", icon: "repeat", label: "Revisões" },
 ];
 
 const aliases = {
@@ -45,6 +57,7 @@ const aliases = {
   meusSimulados: "simulados",
   historicoEstudo: "meuCronograma",
   cronograma: "meuCronograma",
+  gerarCronograma: "meuCronograma",
   materialApoio: "editalCompleto",
   cronometro: "cronometro",
   desafio: "modulos",
@@ -94,9 +107,9 @@ export default function InternalShell({ children, screen, examName, user, profil
         </button>
 
         <nav className="study-nav" id="study-sidebar-nav" aria-label="Navegação da área de estudos">
-          {groups.map((group) => (
-            <div className="study-nav__group" key={group.label}>
-              <span className="study-nav__label">{group.label}</span>
+          {groups.map((group, index) => (
+            <div className={`study-nav__group is-tone-${group.tone}`} key={group.label || index}>
+              {group.label && <span className="study-nav__label">{group.label}</span>}
               {group.items.map((item) => (
                 <button key={item.screen} className={active === item.screen ? "is-active" : ""} onClick={() => navigate(item.screen)} aria-label={item.screen === "pendencias" && pendingCount ? `${item.label}: ${pendingCount}` : item.label} title={item.label}>
                   <StudyIcon name={item.icon} />
@@ -107,6 +120,11 @@ export default function InternalShell({ children, screen, examName, user, profil
             </div>
           ))}
         </nav>
+
+        <button className={`study-focus-button ${active === "cronometro" ? "is-active" : ""}`} onClick={() => navigate("cronometro")} aria-label="Modo foco: abrir cronômetro" title="Modo foco">
+          <StudyIcon name="timer" size={17} />
+          <span><strong>Modo foco</strong><small>Cronômetro de estudo</small></span>
+        </button>
 
         <button className="study-theme-toggle" onClick={() => setTheme((value) => value === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Modo escuro" : "Modo claro"}>
           <StudyIcon name={theme === "light" ? "moon" : "sun"} size={17} />
@@ -132,6 +150,20 @@ export default function InternalShell({ children, screen, examName, user, profil
         </header>
         <main className="study-shell__content">{children}</main>
       </div>
+
+      <nav className="study-tabbar" aria-label="Navegação principal">
+        {tabs.map((tab) => (
+          <button key={tab.screen} className={active === tab.screen ? "is-active" : ""} onClick={() => navigate(tab.screen)} aria-current={active === tab.screen ? "page" : undefined}>
+            <StudyIcon name={tab.icon} size={20} />
+            <span>{tab.label}</span>
+            {tab.screen === "meuCronograma" && pendingCount > 0 && <b className="study-tabbar__dot" aria-hidden="true" />}
+          </button>
+        ))}
+        <button onClick={() => setMenuOpen(true)} aria-label="Abrir menu completo">
+          <StudyIcon name="menu" size={20} />
+          <span>Mais</span>
+        </button>
+      </nav>
     </div>
   );
 }

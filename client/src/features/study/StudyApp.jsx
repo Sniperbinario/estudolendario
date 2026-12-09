@@ -2136,6 +2136,7 @@ function embaralharArray(array) {
     const subjectNames = (subjects || []).map((subject) => nomeDisciplinaExibicao(subject.nome)).join(", ");
     return {
       name: subjectNames || block,
+      block,
       total,
       completed,
       percent: total ? Math.min(100, Math.round((completed / total) * 100)) : 0,
