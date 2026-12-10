@@ -1945,8 +1945,13 @@ function embaralharArray(array) {
       level: config.level,
       includeFlashcards: config.includeFlashcards,
       deferStartSubjects,
+      focusSubjects: config.focusSubjects || [],
+      strategy: config.strategy,
+      seed: Date.now(),
     });
+    const onlyChosen = config.strategy === "somente_prioridades";
     const reviewBlocks = Object.values(ciclosRevisao || {}).flatMap((cycle) => {
+      if (onlyChosen && !(config.focusSubjects || []).includes(cycle.subject)) return [];
       const stage = (cycle.stages || []).find((item) => item.status === "pendente");
       if (!stage || stage.dueDate < config.startDate || stage.dueDate > endDate) return [];
       return [{

@@ -11,7 +11,7 @@ const LEVELS = [
 const STRATEGIES = [
   ["equilibrado", "Equilibrado"],
   ["peso_edital", "Peso do edital"],
-  ["prioridades", "Matérias escolhidas"],
+  ["prioridades", "Priorizar escolhidas"],
   ["somente_prioridades", "Somente escolhidas"],
 ];
 
@@ -55,6 +55,7 @@ export default function LiaSchedulePlanner({ subjects, hours, weekdays, preview,
             {STRATEGIES.map(([id, label]) => <button type="button" key={id} className={strategy === id ? "is-active" : ""} onClick={() => setStrategy(id)}>{label}</button>)}
           </div>
           {strategy.includes("prioridades") && <div className="lia-schedule__subjects">{subjects.map((subject) => <button type="button" key={subject} className={focusSubjects.includes(subject) ? "is-active" : ""} onClick={() => toggleSubject(subject)}>{subject}</button>)}</div>}
+          {strategy.includes("prioridades") && <small className="lia-schedule__hint">{strategy === "somente_prioridades" ? "O cronograma terá apenas as matérias selecionadas." : "As selecionadas abrem o cronograma e aparecem com mais frequência; as demais entram no rodízio. Para usar só as selecionadas, escolha \"Somente escolhidas\"."}</small>}
           <label className="lia-schedule__optional"><input type="checkbox" checked={includeFlashcards} onChange={(event) => setIncludeFlashcards(event.target.checked)} /><span><strong>Incluir flashcards quando fizer sentido</strong><small>Opcional. Se desligado, o tempo fica para teoria, questões e revisões.</small></span></label>
         </section>
 

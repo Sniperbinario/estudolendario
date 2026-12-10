@@ -25,6 +25,36 @@ function targetSubjectCount(minutes, available) {
   return Math.max(1, Math.min(desired, available));
 }
 
+function seededRandom(seed) {
+  let state = (Number(seed) || 0) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function orderSubjects({ subjects, profiles = new Map(), deferred = new Set(), focus = new Set(), seed = null }) {
+  const random = seed == null ? () => 0 : seededRandom(seed);
+  const jitter = new Map(subjects.map((subject) => [subject, random() * 1.5]));
+  return [...subjects].sort((a, b) => {
+    if (deferred.has(a) !== deferred.has(b)) return deferred.has(a) ? 1 : -1;
+    if (focus.has(a) !== focus.has(b)) return focus.has(a) ? -1 : 1;
+    const scoreA = (profiles.get(a)?.priority || 3) + jitter.get(a);
+    const scoreB = (profiles.get(b)?.priority || 3) + jitter.get(b);
+    return scoreB - scoreA;
+  });
+}
+
+export function buildSubjectRotation(subjects, focus = new Set(), strategy = "equilibrado") {
+  const focused = subjects.filter((subject) => focus.has(subject));
+  const others = subjects.filter((subject) => !focus.has(subject));
+  if (strategy !== "prioridades" || !focused.length || !others.length) return subjects;
+  return others.flatMap((subject) => [...focused, subject]);
+}
+
 function normalizeProfiles(profiles = []) {
   return new Map(profiles.map((profile) => [profile.subject, {
     difficulty: clamp(profile.difficulty, 1, 5),
@@ -120,6 +150,9 @@ export function buildIntelligentSchedule({
   level = "zero",
   includeFlashcards = false,
   deferStartSubjects = [],
+  focusSubjects = [],
+  strategy = "equilibrado",
+  seed = null,
 }) {
   const topicById = new Map(topics.map((topic) => [topic.id, topic]));
   const order = [...orderedTopicIds, ...topics.map((topic) => topic.id)]
@@ -134,10 +167,9 @@ export function buildIntelligentSchedule({
     queues.get(topic.subject).push(topic);
   });
   const deferred = new Set(deferStartSubjects);
-  const subjects = [...queues.keys()].sort((a, b) => {
-    if (deferred.has(a) !== deferred.has(b)) return deferred.has(a) ? 1 : -1;
-    return (profiles.get(b)?.priority || 3) - (profiles.get(a)?.priority || 3);
-  });
+  const focus = new Set(focusSubjects);
+  const subjects = orderSubjects({ subjects: [...queues.keys()], profiles, deferred, focus, seed });
+  const rotation = buildSubjectRotation(subjects, focus, strategy);
   const completedTheory = new Set();
   const questionQueue = [];
   const reviewQueue = [];
@@ -183,8 +215,8 @@ export function buildIntelligentSchedule({
       const requirements = next ? prerequisites.get(next.id) : null;
       return Boolean(next && (!requirements || [...requirements].every((id) => completedTheory.has(id))));
     });
-    for (let attempts = 0; attempts < subjects.length * 2 && selectedSubjects.length < desiredSubjects; attempts += 1) {
-      const subject = subjects[subjectCursor % subjects.length];
+    for (let attempts = 0; attempts < rotation.length * 2 && selectedSubjects.length < desiredSubjects; attempts += 1) {
+      const subject = rotation[subjectCursor % rotation.length];
       subjectCursor += 1;
       if (studyDayCount === 0 && hasAvailablePreferredSubject && deferred.has(subject)) continue;
       const queue = queues.get(subject) || [];

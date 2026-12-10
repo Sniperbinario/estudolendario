@@ -12,14 +12,36 @@ export function extractDeferredStartSubjects(notes, subjects = []) {
   const rejectsStartingWith = /(?:nao|evit|sem)[\s\S]{0,55}(?:comec|inici)|(?:comec|inici)[\s\S]{0,40}(?:nao|evit)/.test(text);
   if (!rejectsStartingWith) return [];
 
+  const textWords = text.split(/[^a-z0-9]+/).filter((word) => word.length >= 5);
   return [...new Set(subjects)].filter((subject) => {
     const normalized = normalizeSearchText(subject);
     if (!normalized) return false;
     if (text.includes(normalized)) return true;
     return normalized.split(/[^a-z0-9]+/)
-      .filter((word) => word.length >= 6 && !["lingua", "conhecimentos", "nocoes"].includes(word))
-      .some((word) => text.includes(word.slice(0, Math.min(7, word.length))));
+      .filter((word) => word.length >= 6 && !["lingua", "conhecimentos", "nocoes", "direito", "administracao", "gerais", "basicos"].includes(word))
+      .some((word) => text.includes(word.slice(0, Math.min(7, word.length)))
+        || textWords.some((typed) => similarWord(typed, word)));
   });
+}
+
+function editDistance(a, b) {
+  const previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    let diagonal = previous[0];
+    previous[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const above = previous[j];
+      previous[j] = Math.min(previous[j] + 1, previous[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return previous[b.length];
+}
+
+function similarWord(typed, word) {
+  const tolerance = word.length >= 8 ? 2 : 1;
+  if (editDistance(typed, word) <= tolerance) return true;
+  return typed.length >= 6 && editDistance(typed, word.slice(0, typed.length)) <= 1;
 }
 
 export function normalizePlanType(value) {
