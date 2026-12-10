@@ -135,12 +135,105 @@ function monthlyLimit() {
   return Number.isInteger(configured) && configured > 0 ? Math.min(configured, 1000) : 100;
 }
 
+function jsonReplyError() {
+  const error = new Error("A LIA não conseguiu estruturar este conteúdo. Tente novamente.");
+  error.status = 502;
+  error.invalidJson = true;
+  return error;
+}
+
 function parseJsonReply(reply) {
   const text = String(reply || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("A LIA não conseguiu estruturar este conteúdo.");
-  return JSON.parse(text.slice(start, end + 1));
+  if (start < 0 || end <= start) throw jsonReplyError();
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    throw jsonReplyError();
+  }
+}
+
+const SCHEDULE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "summary", "orderedTopicIds", "subjectProfiles", "complexTopicIds", "dependencies", "reasons"],
+  properties: {
+    title: { type: "string" },
+    summary: { type: "string" },
+    orderedTopicIds: { type: "array", items: { type: "string" } },
+    subjectProfiles: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["subject", "difficulty", "priority", "theoryMinutes", "questionMinutes", "rationale"],
+        properties: {
+          subject: { type: "string" },
+          difficulty: { type: "integer" },
+          priority: { type: "integer" },
+          theoryMinutes: { type: "integer" },
+          questionMinutes: { type: "integer" },
+          rationale: { type: "string" },
+        },
+      },
+    },
+    complexTopicIds: { type: "array", items: { type: "string" } },
+    dependencies: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["topicId", "requires"],
+        properties: {
+          topicId: { type: "string" },
+          requires: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+    reasons: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["topicId", "reason"],
+        properties: {
+          topicId: { type: "string" },
+          reason: { type: "string" },
+        },
+      },
+    },
+  },
+};
+
+function textFormatFor(action) {
+  if (action === "schedule") return { type: "json_schema", name: "study_schedule", strict: true, schema: SCHEDULE_SCHEMA };
+  if (["mindmap", "flashcard", "flashcards"].includes(action)) return { type: "json_object" };
+  return null;
+}
+
+function maxOutputTokensFor(action) {
+  return action === "alternatives" ? 650 : action === "schedule" ? 6000 : action === "mindmap" ? 1000 : action === "flashcards" ? 900 : 450;
+}
+
+async function askLiaStructured({ action, instructions, input, safetyId, parse, ask = createAssistantReply }) {
+  const textFormat = textFormatFor(action);
+  const baseTokens = maxOutputTokensFor(action);
+  const timeoutMs = action === "schedule" ? 85000 : 30000;
+  const attempts = textFormat ? 2 : 1;
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const maxOutputTokens = attempt === 0 ? baseTokens : Math.round(baseTokens * 1.5);
+    try {
+      const result = await ask({ instructions, input, safetyId, maxOutputTokens, timeoutMs, textFormat });
+      return { result, payload: parse(result.reply) };
+    } catch (error) {
+      lastError = error;
+      const retryable = error?.invalidJson || error?.incomplete;
+      if (!retryable) throw error;
+    }
+  }
+  throw lastError;
 }
 
 function normalizeMindMap(value, fallbackTitle) {
@@ -416,18 +509,19 @@ function registerStudyTools({ app, admin, firestore }) {
 
       const usage = await reserveUsage(req.user.uid);
       try {
-        const result = await createAssistantReply({
+        const { result, payload } = await askLiaStructured({
+          action,
           instructions: buildInstructions(action),
           input,
           safetyId: `student:${req.user.uid}`,
-          maxOutputTokens: action === "alternatives" ? 650 : action === "schedule" ? 4500 : action === "mindmap" ? 1000 : action === "flashcards" ? 900 : 450,
-          timeoutMs: action === "schedule" ? 85000 : 30000,
+          parse: (reply) => {
+            if (action === "mindmap") return { kind: "mindmap", mindMap: normalizeMindMap(parseJsonReply(reply), context.topic || context.subject) };
+            if (action === "flashcard") return { kind: "flashcard", flashcard: normalizeFlashcard(parseJsonReply(reply)) };
+            if (action === "flashcards") return { kind: "flashcards", flashcards: normalizeFlashcards(parseJsonReply(reply)) };
+            if (action === "schedule") return { kind: "schedule", schedule: normalizeSchedule(parseJsonReply(reply), context.topics, context.exam) };
+            return { kind: "text", reply };
+          },
         });
-        let payload = { kind: "text", reply: result.reply };
-        if (action === "mindmap") payload = { kind: "mindmap", mindMap: normalizeMindMap(parseJsonReply(result.reply), context.topic || context.subject) };
-        if (action === "flashcard") payload = { kind: "flashcard", flashcard: normalizeFlashcard(parseJsonReply(result.reply)) };
-        if (action === "flashcards") payload = { kind: "flashcards", flashcards: normalizeFlashcards(parseJsonReply(result.reply)) };
-        if (action === "schedule") payload = { kind: "schedule", schedule: normalizeSchedule(parseJsonReply(result.reply), context.topics, context.exam) };
 
         await usageReference(req.user.uid).set({
           inputTokens: admin.firestore.FieldValue.increment(Number(result.usage?.input_tokens || 0)),
@@ -576,6 +670,8 @@ module.exports = {
   storedChunkToBuffer,
   savePdfInFirestore,
   parseJsonReply,
+  askLiaStructured,
+  textFormatFor,
   normalizeMindMap,
   normalizeFlashcard,
   normalizeFlashcards,

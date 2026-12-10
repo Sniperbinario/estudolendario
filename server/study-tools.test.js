@@ -8,6 +8,8 @@ const {
   storedChunkToBuffer,
   savePdfInFirestore,
   parseJsonReply,
+  askLiaStructured,
+  textFormatFor,
   normalizeMindMap,
   normalizeFlashcard,
   normalizeFlashcards,
@@ -149,4 +151,55 @@ test("normalizeSchedule keeps safe strategy metadata and removes invalid depende
 
 test("monthKey uses YYYY-MM", () => {
   assert.match(monthKey(), /^\d{4}-\d{2}$/);
+});
+
+test("parseJsonReply hides raw syntax errors behind a learner-facing message", () => {
+  assert.throws(
+    () => parseJsonReply('{"title":"Plano","summary":"Evitar começar por "Português" no primeiro dia"}'),
+    (error) => error.status === 502 && error.invalidJson && /não conseguiu estruturar/i.test(error.message) && !/Expected/.test(error.message),
+  );
+});
+
+test("schedule requests use a strict JSON schema", () => {
+  const format = textFormatFor("schedule");
+  assert.equal(format.type, "json_schema");
+  assert.equal(format.strict, true);
+  assert.deepEqual([...format.schema.required].sort(), ["complexTopicIds", "dependencies", "orderedTopicIds", "reasons", "subjectProfiles", "summary", "title"]);
+  assert.equal(textFormatFor("flashcards").type, "json_object");
+  assert.equal(textFormatFor("hint"), null);
+});
+
+test("askLiaStructured retries once with more tokens after malformed JSON", async () => {
+  const calls = [];
+  const replies = ['{"title":"A" "summary":"B"}', '{"title":"A","summary":"B"}'];
+  const { payload } = await askLiaStructured({
+    action: "schedule",
+    instructions: "i",
+    input: "x",
+    safetyId: "s",
+    parse: (reply) => parseJsonReply(reply),
+    ask: async (options) => { calls.push(options); return { reply: replies[calls.length - 1] }; },
+  });
+  assert.deepEqual(payload, { title: "A", summary: "B" });
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].maxOutputTokens > calls[0].maxOutputTokens);
+  assert.equal(calls[0].textFormat.type, "json_schema");
+});
+
+test("askLiaStructured gives up after the retry and does not retry other errors", async () => {
+  let count = 0;
+  await assert.rejects(askLiaStructured({
+    action: "schedule", instructions: "i", input: "x", safetyId: "s",
+    parse: parseJsonReply,
+    ask: async () => { count += 1; return { reply: "{bad}" }; },
+  }), (error) => error.invalidJson);
+  assert.equal(count, 2);
+
+  count = 0;
+  await assert.rejects(askLiaStructured({
+    action: "schedule", instructions: "i", input: "x", safetyId: "s",
+    parse: parseJsonReply,
+    ask: async () => { count += 1; throw Object.assign(new Error("timeout"), { status: 504 }); },
+  }), (error) => error.status === 504);
+  assert.equal(count, 1);
 });
