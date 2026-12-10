@@ -213,19 +213,20 @@ function textFormatFor(action) {
 }
 
 function maxOutputTokensFor(action) {
-  return action === "alternatives" ? 650 : action === "schedule" ? 6000 : action === "mindmap" ? 1000 : action === "flashcards" ? 900 : 450;
+  return action === "alternatives" ? 650 : action === "schedule" ? 8000 : action === "mindmap" ? 1000 : action === "flashcards" ? 900 : 450;
 }
 
 async function askLiaStructured({ action, instructions, input, safetyId, parse, ask = createAssistantReply }) {
   const textFormat = textFormatFor(action);
   const baseTokens = maxOutputTokensFor(action);
   const timeoutMs = action === "schedule" ? 85000 : 30000;
+  const maxInputChars = action === "schedule" ? 60000 : 12000;
   const attempts = textFormat ? 2 : 1;
   let lastError;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const maxOutputTokens = attempt === 0 ? baseTokens : Math.round(baseTokens * 1.5);
     try {
-      const result = await ask({ instructions, input, safetyId, maxOutputTokens, timeoutMs, textFormat });
+      const result = await ask({ instructions, input, safetyId, maxOutputTokens, timeoutMs, textFormat, maxInputChars });
       return { result, payload: parse(result.reply) };
     } catch (error) {
       lastError = error;
@@ -325,7 +326,7 @@ function normalizeSchedule(value, allowedTopics, fallbackTitle) {
     .slice(0, 40);
   const rawTitle = clean(value?.title, 120);
   const rawSummary = cleanMultiline(value?.summary, 600);
-  const incompleteReply = /dados incompletos|json[^.]{0,30}truncad|lista[^.]{0,30}incomplet/i.test(`${rawTitle} ${rawSummary}`);
+  const incompleteReply = /dados (?:incompletos|insuficientes)|truncad|incomplet|lista completa/i.test(`${rawTitle} ${rawSummary}`);
   return {
     title: (!incompleteReply && rawTitle) || clean(fallbackTitle, 120) || "Trilha inteligente",
     summary: (!incompleteReply && rawSummary) || "A LIA organizou os tópicos respeitando a progressão do conteúdo.",
@@ -380,9 +381,14 @@ function buildInput(action, context) {
     ].filter(Boolean).join("\n\n");
   }
   if (action === "schedule") {
-    const compactTopics = (Array.isArray(context.topics) ? context.topics : [])
-      .map((topic) => [clean(topic?.id, 40), clean(topic?.subject, 150), clean(topic?.topic, 300)])
-      .filter(([id, subject, topic]) => id && subject && topic);
+    const topicsBySubject = {};
+    (Array.isArray(context.topics) ? context.topics : []).forEach((topic) => {
+      const id = clean(topic?.id, 40);
+      const subject = clean(topic?.subject, 150);
+      const text = clean(topic?.topic, 160);
+      if (!id || !subject || !text) return;
+      (topicsBySubject[subject] ||= []).push([id, text]);
+    });
     return [
       `Concurso: ${clean(context.exam, 180)}`,
       `Nível do aluno: ${clean(context.level, 40)}`,
@@ -395,7 +401,7 @@ function buildInput(action, context) {
         ? `Regra obrigatória do primeiro dia: não iniciar com ${context.deferStartSubjects.map((item) => clean(item, 120)).filter(Boolean).join(", ")}.`
         : "",
       `Pesos do edital por bloco: ${cleanMultiline(JSON.stringify(context.weights || {}), 1500)}`,
-      `Tópicos disponíveis em triplas [id, matéria, tópico]:\n${JSON.stringify(compactTopics)}`,
+      `Tópicos disponíveis agrupados por matéria, cada um como [id, tópico]. A lista está completa:\n${JSON.stringify(topicsBySubject)}`,
     ].filter(Boolean).join("\n\n");
   }
   return [
@@ -672,6 +678,7 @@ module.exports = {
   parseJsonReply,
   askLiaStructured,
   textFormatFor,
+  buildInput,
   normalizeMindMap,
   normalizeFlashcard,
   normalizeFlashcards,

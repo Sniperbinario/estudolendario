@@ -19,7 +19,7 @@ function safetyIdentifier(value) {
     .slice(0, 48);
 }
 
-async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500, timeoutMs = 30000, textFormat = null }) {
+async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500, timeoutMs = 30000, textFormat = null, maxInputChars = 12000 }) {
   if (!process.env.OPENAI_API_KEY) {
     const error = new Error("A LIA ainda não foi configurada neste ambiente.");
     error.status = 503;
@@ -38,7 +38,7 @@ async function createAssistantReply({ instructions, input, safetyId, maxOutputTo
       body: JSON.stringify({
         model,
         instructions: String(instructions || "").slice(0, 6000),
-        input: String(input || "").slice(0, 12000),
+        input: String(input || "").slice(0, Math.min(80000, Math.max(1000, Number(maxInputChars) || 12000))),
         reasoning: { effort: "low" },
         max_output_tokens: maxOutputTokens,
         store: false,
