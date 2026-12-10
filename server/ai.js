@@ -19,7 +19,7 @@ function safetyIdentifier(value) {
     .slice(0, 48);
 }
 
-async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500, timeoutMs = 30000 }) {
+async function createAssistantReply({ instructions, input, safetyId, maxOutputTokens = 500, timeoutMs = 30000, textFormat = null }) {
   if (!process.env.OPENAI_API_KEY) {
     const error = new Error("A LIA ainda não foi configurada neste ambiente.");
     error.status = 503;
@@ -43,6 +43,7 @@ async function createAssistantReply({ instructions, input, safetyId, maxOutputTo
         max_output_tokens: maxOutputTokens,
         store: false,
         safety_identifier: safetyIdentifier(safetyId),
+        ...(textFormat ? { text: { format: textFormat } } : {}),
       }),
       signal: AbortSignal.timeout(Math.min(90000, Math.max(5000, Number(timeoutMs) || 30000))),
     });
@@ -64,9 +65,11 @@ async function createAssistantReply({ instructions, input, safetyId, maxOutputTo
   }
 
   const reply = extractOutputText(data);
+  const incomplete = data.status === "incomplete";
   if (!reply) {
     const error = new Error("A LIA não conseguiu formar uma resposta. Tente novamente.");
     error.status = 503;
+    error.incomplete = incomplete;
     throw error;
   }
 
@@ -74,6 +77,7 @@ async function createAssistantReply({ instructions, input, safetyId, maxOutputTo
     reply,
     model,
     requestId: data.id || null,
+    incomplete,
     usage: data.usage || {},
   };
 }
