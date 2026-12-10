@@ -10,6 +10,7 @@ const {
   parseJsonReply,
   askLiaStructured,
   textFormatFor,
+  buildInput,
   normalizeMindMap,
   normalizeFlashcard,
   normalizeFlashcards,
@@ -202,4 +203,26 @@ test("askLiaStructured gives up after the retry and does not retry other errors"
     ask: async () => { count += 1; throw Object.assign(new Error("timeout"), { status: 504 }); },
   }), (error) => error.status === 504);
   assert.equal(count, 1);
+});
+
+test("schedule input keeps every topic of a large edital within the request limit", () => {
+  const topics = Array.from({ length: 302 }, (_, index) => ({
+    id: `t${index + 1}`,
+    subject: `Matéria ${index % 17}`,
+    topic: `Tópico ${index + 1} com descrição longa sobre legislação, procedimentos e conceitos cobrados na prova objetiva do concurso`,
+  }));
+  const input = buildInput("schedule", { exam: "Receita Federal", topics });
+  assert.ok(input.includes('"t302"'), "last topic must be present");
+  assert.ok(input.length < 60000, `input has ${input.length} chars`);
+  assert.equal(input.split('"Matéria 3"').length - 1, 1, "subject names are not repeated per topic");
+});
+
+test("normalizeSchedule hides an insufficient-data complaint", () => {
+  const schedule = normalizeSchedule({
+    title: "Plano compacto RFB - dados insuficientes",
+    summary: "Os dados recebidos estão incompletos (lista de tópicos foi truncada após t126).",
+    orderedTopicIds: ["t1"],
+  }, [{ id: "t1", subject: "A" }], "Receita Federal");
+  assert.equal(schedule.title, "Receita Federal");
+  assert.doesNotMatch(schedule.summary, /truncad|incomplet/i);
 });
