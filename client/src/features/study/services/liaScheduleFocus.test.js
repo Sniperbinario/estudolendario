@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildIntelligentSchedule } from "./liaScheduleEngine.js";
+import { buildIntelligentSchedule, validateIntelligentSchedule } from "./liaScheduleEngine.js";
 
 const SUBJECTS = ["Língua Portuguesa", "Língua Inglesa", "Direito Administrativo", "Direito Constitucional", "Auditoria", "Estatística"];
 const topics = SUBJECTS.flatMap((subject, s) => [1, 2, 3].map((n) => ({
@@ -44,6 +44,42 @@ test("a request not to start with Português and Inglês keeps them off day one"
   const first = firstDaySubjects(blocks);
   assert.equal(first.has("Língua Portuguesa"), false);
   assert.equal(first.has("Língua Inglesa"), false);
+});
+
+test("dependencies between topics outside the planned week do not invalidate it", () => {
+  const { blocks } = scheduleWith({
+    seed: 3,
+    dependencies: [{ topicId: "m5-3", requires: ["m5-2"] }],
+    weeklyHours: { Segunda: 1, Terça: 0, Quarta: 0, Quinta: 0, Sexta: 0, Sábado: 0, Domingo: 0 },
+  });
+  assert.ok(blocks.length > 0);
+  assert.equal(blocks.some((block) => block.topicId === "m5-3"), false);
+});
+
+test("repeated dependency entries for one topic are all respected", () => {
+  const { blocks } = scheduleWith({
+    seed: 2,
+    endDate: "2026-12-31",
+    dependencies: [{ topicId: "m2-1", requires: ["m3-3"] }, { topicId: "m2-1", requires: ["m4-3"] }],
+  });
+  const theory = blocks.filter((block) => block.activityType === "theory").map((block) => block.topicId);
+  const dependent = theory.indexOf("m2-1");
+  if (dependent >= 0) {
+    assert.ok(theory.indexOf("m3-3") >= 0 && theory.indexOf("m3-3") < dependent);
+    assert.ok(theory.indexOf("m4-3") >= 0 && theory.indexOf("m4-3") < dependent);
+  }
+});
+
+test("validation still rejects a dependent topic planned before its prerequisite", () => {
+  const blocks = [
+    { data: "2026-12-14", nome: "A", tempo: 30, activityType: "theory", chave: "A|||2", topicId: "a2" },
+    { data: "2026-12-15", nome: "A", tempo: 30, activityType: "theory", chave: "A|||1", topicId: "a1" },
+  ];
+  const result = validateIntelligentSchedule({
+    blocks, topics: [], requireAllTopics: false, startDate: "2026-12-14",
+    weeklyHours: { Segunda: 1, Terça: 1 }, dependencies: [{ topicId: "a2", requires: ["a1"] }],
+  });
+  assert.equal(result.valid, false);
 });
 
 test("different seeds produce different subject sequences", () => {

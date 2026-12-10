@@ -128,8 +128,9 @@ export function validateIntelligentSchedule({ blocks, topics, weeklyHours, start
   });
   const theoryPosition = new Map(theory.map((block, index) => [block.topicId, index]));
   dependencies.forEach((dependency) => {
+    if (!theoryPosition.has(dependency.topicId)) return;
     (dependency.requires || []).forEach((requiredId) => {
-      if ((theoryPosition.get(requiredId) ?? Infinity) >= (theoryPosition.get(dependency.topicId) ?? -1)) {
+      if ((theoryPosition.get(requiredId) ?? Infinity) >= theoryPosition.get(dependency.topicId)) {
         errors.push(`Pré-requisito ${requiredId} aparece depois de ${dependency.topicId}.`);
       }
     });
@@ -159,7 +160,11 @@ export function buildIntelligentSchedule({
     .filter((id, index, values) => topicById.has(id) && values.indexOf(id) === index);
   const profiles = normalizeProfiles(subjectProfiles);
   const complex = new Set(complexTopicIds);
-  const prerequisites = new Map(dependencies.map((item) => [item.topicId, new Set(item.requires || [])]));
+  const prerequisites = new Map();
+  dependencies.forEach((item) => {
+    if (!prerequisites.has(item.topicId)) prerequisites.set(item.topicId, new Set());
+    (item.requires || []).forEach((id) => prerequisites.get(item.topicId).add(id));
+  });
   const queues = new Map();
   order.forEach((id) => {
     const topic = topicById.get(id);
