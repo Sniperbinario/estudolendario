@@ -35,6 +35,7 @@ import StudyHistoryScreen from "./screens/StudyHistoryScreen";
 import DailyChallengeScreen from "./screens/DailyChallengeScreen";
 import LiaSchedulePlanner from "./components/LiaSchedulePlanner";
 import { askLia } from "./services/studyApi";
+import HoursPicker from "./components/HoursPicker";
 import { buildIntelligentSchedule } from "./services/liaScheduleEngine";
 import { downloadSchedulePdf, printSchedule } from "./services/scheduleExport";
 import { loadSummaryDocuments, saveSummaryDocument, SummaryConflictError } from "./services/summaryStorage";
@@ -1903,7 +1904,11 @@ function embaralharArray(array) {
     block: item.bloco,
   }));
   const byId = new Map(topics.map((item, index) => [item.id, pendentes[index]]));
-  const deferStartSubjects = extractDeferredStartSubjects(config.notes, topics.map((topic) => topic.subject));
+  const topicSubjects = topics.map((topic) => topic.subject);
+  const deferStartSubjects = [...new Set([
+    ...extractDeferredStartSubjects(config.notes, topicSubjects),
+    ...(config.avoidOpeningSubjects || []).filter((subject) => topicSubjects.includes(subject)),
+  ])];
 
   setLiaCronogramaLoading(true);
   try {
@@ -1933,22 +1938,6 @@ function embaralharArray(array) {
       : planType === "semanal"
         ? adicionarDias(config.startDate, 6)
         : new Date(Number(config.startDate.slice(0, 4)), Number(config.startDate.slice(5, 7)), 0, 12).toISOString().slice(0, 10);
-    const { blocks: generatedBlocks } = buildIntelligentSchedule({
-      topics: engineTopics,
-      orderedTopicIds: path.orderedTopicIds,
-      subjectProfiles: path.subjectProfiles,
-      complexTopicIds: path.complexTopicIds,
-      dependencies: path.dependencies,
-      weeklyHours: horasSemana,
-      startDate: config.startDate,
-      endDate,
-      level: config.level,
-      includeFlashcards: config.includeFlashcards,
-      deferStartSubjects,
-      focusSubjects: config.focusSubjects || [],
-      strategy: config.strategy,
-      seed: Date.now(),
-    });
     const onlyChosen = config.strategy === "somente_prioridades";
     const reviewBlocks = Object.values(ciclosRevisao || {}).flatMap((cycle) => {
       if (onlyChosen && !(config.focusSubjects || []).includes(cycle.subject)) return [];
@@ -1966,6 +1955,24 @@ function embaralharArray(array) {
         activityLabel: stage.activity,
         reviewCycleId: cycle.topicKey,
       }];
+    });
+    const reservedMinutes = reviewBlocks.reduce((totals, review) => ({ ...totals, [review.data]: (totals[review.data] || 0) + review.tempo }), {});
+    const { blocks: generatedBlocks } = buildIntelligentSchedule({
+      topics: engineTopics,
+      orderedTopicIds: path.orderedTopicIds,
+      subjectProfiles: path.subjectProfiles,
+      complexTopicIds: path.complexTopicIds,
+      dependencies: path.dependencies,
+      weeklyHours: horasSemana,
+      startDate: config.startDate,
+      endDate,
+      level: config.level,
+      includeFlashcards: config.includeFlashcards,
+      deferStartSubjects,
+      focusSubjects: config.focusSubjects || [],
+      strategy: config.strategy,
+      seed: Date.now(),
+      reservedMinutes,
     });
     reviewBlocks.forEach((review) => {
       const dayCapacity = Math.round((Number(horasSemana[review.dia]) || 0) * 60);
@@ -2633,11 +2640,7 @@ cronograma: (
                 <div className="study-plan-config-panel__heading">
                   <div><span>Carga de estudo</span><h3>Você escolhe quantas horas estudar</h3><p>Defina a carga de cada dia. Use 0 para deixar o dia livre.</p></div>
                 </div>
-                <div className="study-plan-hours-grid">
-                  {DIAS_SEMANA.map((dia) => (
-                    <label key={dia}><span>{dia.slice(0, 3)}</span><input type="number" min="0" max="12" step="0.5" value={horasSemana[dia] ?? 0} onChange={(event) => setHorasSemana((value) => ({ ...value, [dia]: Math.max(0, Number(event.target.value) || 0) }))} /><small>horas</small></label>
-                  ))}
-                </div>
+                <HoursPicker days={DIAS_SEMANA.map((dia) => ({ key: dia, label: dia.slice(0, 3) }))} hours={horasSemana} onChange={(dia, value) => setHorasSemana((current) => ({ ...current, [dia]: value }))} />
               </section>
               {/* Header do calendário */}
               <div className="flex items-center gap-3 flex-wrap">
@@ -3096,18 +3099,8 @@ cronograma: (
                 </div>
                 <button onClick={gerarCronogramaSemanal} className="bg-cyan-600 hover:bg-cyan-500 py-2.5 px-6 rounded-xl font-bold text-sm transition-colors whitespace-nowrap">Gerar semana</button>
               </div>
-              <div className="grid grid-cols-3 sm:grid-cols-7 gap-2 mt-4">
-                {diasDaSemanaAPartirDaData(dataSemana).map((diaInfo) => (
-                  <div key={diaInfo.data} className="text-center">
-                    <p className="text-[11px] text-gray-400 font-bold mb-1">{diaInfo.label.slice(0,3)}</p>
-                    <p className="text-[10px] text-gray-600 mb-1.5">{formatarDataBR(diaInfo.data).slice(0,5)}</p>
-                    <input type="number" min="0" step="0.5"
-                      value={horasSemana[diaInfo.key] ?? 0}
-                      onChange={(e) => setHorasSemana((prev) => ({ ...prev, [diaInfo.key]: e.target.value }))}
-                      className="w-full px-2 py-1.5 rounded-lg bg-black/40 border border-white/10 text-white text-sm text-center" />
-                    <p className="text-[9px] text-gray-600 mt-0.5">horas</p>
-                  </div>
-                ))}
+              <div className="mt-4">
+                <HoursPicker days={diasDaSemanaAPartirDaData(dataSemana).map((diaInfo) => ({ key: diaInfo.key, label: diaInfo.label.slice(0, 3), sub: formatarDataBR(diaInfo.data).slice(0, 5) }))} hours={horasSemana} onChange={(dia, value) => setHorasSemana((current) => ({ ...current, [dia]: value }))} />
               </div>
               {mensagemCronograma && abaCronograma === "semanal" && <p className="text-xs text-cyan-300 text-center mt-3">{mensagemCronograma}</p>}
             </div>

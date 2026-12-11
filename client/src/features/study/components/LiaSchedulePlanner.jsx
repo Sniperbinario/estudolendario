@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { StudyIcon } from "./StudyIcon";
+import HoursPicker from "./HoursPicker";
 import { groupScheduleByDate } from "../services/liaScheduleEngine";
 
 const LEVELS = [
@@ -15,6 +16,17 @@ const STRATEGIES = [
   ["somente_prioridades", "Somente escolhidas"],
 ];
 
+const AVOID_STORAGE_KEY = "lia-avoid-opening-subjects";
+
+function loadAvoidedSubjects() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(AVOID_STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 function formatDate(value) {
   if (!value) return "";
   return new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
@@ -24,6 +36,7 @@ export default function LiaSchedulePlanner({ subjects, hours, weekdays, preview,
   const [level, setLevel] = useState("zero");
   const [strategy, setStrategy] = useState("equilibrado");
   const [focusSubjects, setFocusSubjects] = useState([]);
+  const [avoidOpening, setAvoidOpening] = useState(loadAvoidedSubjects);
   const [includeFlashcards, setIncludeFlashcards] = useState(false);
   const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
@@ -31,7 +44,14 @@ export default function LiaSchedulePlanner({ subjects, hours, weekdays, preview,
   const previewDays = useMemo(() => preview ? Object.entries(groupScheduleByDate(preview.blocks)).slice(0, 7) : [], [preview]);
 
   const toggleSubject = (subject) => setFocusSubjects((current) => current.includes(subject) ? current.filter((item) => item !== subject) : [...current, subject]);
-  const generate = () => onGenerate({ level, strategy, focusSubjects, includeFlashcards, startDate, notes, planType });
+  const toggleAvoided = (subject) => setAvoidOpening((current) => {
+    const next = current.includes(subject) ? current.filter((item) => item !== subject) : [...current, subject];
+    try { window.localStorage.setItem(AVOID_STORAGE_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+    return next;
+  });
+  const avoidableSubjects = strategy === "somente_prioridades" ? subjects.filter((subject) => focusSubjects.includes(subject)) : subjects;
+  const avoidOpeningSubjects = avoidOpening.filter((subject) => subjects.includes(subject));
+  const generate = () => onGenerate({ level, strategy, focusSubjects, avoidOpeningSubjects, includeFlashcards, startDate, notes, planType });
 
   return (
     <section className="lia-schedule">
@@ -56,14 +76,17 @@ export default function LiaSchedulePlanner({ subjects, hours, weekdays, preview,
           </div>
           {strategy.includes("prioridades") && <div className="lia-schedule__subjects">{subjects.map((subject) => <button type="button" key={subject} className={focusSubjects.includes(subject) ? "is-active" : ""} onClick={() => toggleSubject(subject)}>{subject}</button>)}</div>}
           {strategy.includes("prioridades") && <small className="lia-schedule__hint">{strategy === "somente_prioridades" ? "O cronograma terá apenas as matérias selecionadas." : "As selecionadas abrem o cronograma e aparecem com mais frequência; as demais entram no rodízio. Para usar só as selecionadas, escolha \"Somente escolhidas\"."}</small>}
+          <div className="lia-schedule__avoid">
+            <strong>Matérias que não quero para abrir a semana</strong>
+            <small>Toque nas matérias que você prefere deixar para depois da segunda-feira. Elas continuam no cronograma, só não abrem a semana.</small>
+            <div className="lia-schedule__subjects lia-schedule__subjects--avoid">{avoidableSubjects.map((subject) => <button type="button" key={subject} aria-pressed={avoidOpeningSubjects.includes(subject)} className={avoidOpeningSubjects.includes(subject) ? "is-active" : ""} onClick={() => toggleAvoided(subject)}>{subject}</button>)}</div>
+          </div>
           <label className="lia-schedule__optional"><input type="checkbox" checked={includeFlashcards} onChange={(event) => setIncludeFlashcards(event.target.checked)} /><span><strong>Incluir flashcards quando fizer sentido</strong><small>Opcional. Se desligado, o tempo fica para teoria, questões e revisões.</small></span></label>
         </section>
 
         <section className="lia-schedule__card lia-schedule__card--wide">
           <div className="lia-schedule__step"><b>3</b><div><strong>Sua disponibilidade</strong><span>A LIA define a duração ideal de cada bloco, sem ultrapassar suas horas.</span></div></div>
-          <div className="lia-schedule__hours">
-            {weekdays.map((day) => <label key={day}><span>{day.slice(0, 3)}</span><input type="number" min="0" max="12" step="0.5" value={hours[day] ?? 0} onChange={(event) => onHoursChange(day, Math.max(0, Number(event.target.value) || 0))} /><small>horas</small></label>)}
-          </div>
+          <HoursPicker days={weekdays.map((day) => ({ key: day, label: day.slice(0, 3) }))} hours={hours} onChange={onHoursChange} />
           <div className="lia-schedule__settings lia-schedule__settings--auto">
             <label><span>Começar em</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
             <div className="lia-schedule__automatic"><StudyIcon name="timer" size={17} /><span><strong>Duração inteligente</strong><small>Entre 15 e 55 min conforme atividade e dificuldade.</small></span></div>

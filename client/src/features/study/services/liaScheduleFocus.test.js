@@ -89,3 +89,77 @@ test("different seeds produce different subject sequences", () => {
     .join(">")));
   assert.ok(sequences.size > 1);
 });
+
+const dayTotals = (blocks) => {
+  const totals = new Map();
+  blocks.forEach((block) => totals.set(block.data, (totals.get(block.data) || 0) + block.tempo));
+  return totals;
+};
+const weekdayHours = { Segunda: 2, Terça: 2, Quarta: 2, Quinta: 2, Sexta: 2, Sábado: 3, Domingo: 3 };
+const capacityOf = (date) => weekdayHours[["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][new Date(`${date}T12:00:00`).getDay()]] * 60;
+
+test("every study day is filled with the chosen hours (2h on weekdays, 3h on weekends)", () => {
+  [1, 2, 3, 4, 5].forEach((seed) => {
+    const { blocks } = scheduleWith({ seed });
+    dayTotals(blocks).forEach((total, date) => {
+      const capacity = capacityOf(date);
+      assert.ok(total <= capacity, `${date} exceeds ${capacity} (${total})`);
+      assert.ok(capacity - total < 10, `${date} left ${capacity - total} min empty (seed ${seed})`);
+    });
+  });
+});
+
+test("minutes are only held back for reviews that are really due", () => {
+  const free = scheduleWith({ seed: 2 });
+  assert.ok([...dayTotals(free.blocks).values()].some((total) => total > 96), "no hidden 20% reserve");
+  const reserved = scheduleWith({ seed: 2, reservedMinutes: { "2026-12-10": 30 } });
+  assert.ok(dayTotals(reserved.blocks).get("2026-12-10") <= 90);
+});
+
+test("reinforcement blocks fill spare time without repeating a topic key", () => {
+  const { blocks } = scheduleWith({ seed: 4, weeklyHours: { ...weekdayHours, Quinta: 5 } });
+  const keys = blocks.map((block) => `${block.chave}|${block.data}`);
+  assert.equal(new Set(keys).size, keys.length, "block keys are unique");
+  blocks.filter((block) => block.chave.includes("|||reinforce-")).forEach((block) => assert.equal(block.activityType, "questions"));
+  const theory = blocks.filter((block) => block.activityType === "theory").map((block) => block.chave);
+  assert.equal(new Set(theory).size, theory.length, "theory is never duplicated");
+});
+
+test("flashcards still fit when filling the day", () => {
+  const { blocks } = scheduleWith({ seed: 5, includeFlashcards: true });
+  assert.ok(blocks.some((block) => block.activityType === "flashcards"));
+  dayTotals(blocks).forEach((total, date) => assert.ok(total <= capacityOf(date)));
+});
+
+test("subjects the learner dislikes never open any week, not just the first one", () => {
+  const avoided = ["Língua Portuguesa", "Auditoria"];
+  const many = SUBJECTS.flatMap((subject, s) => Array.from({ length: 20 }, (_, i) => i + 1).map((n) => ({
+    id: `w${s}-${n}`, subject, topic: `Tópico ${n}`, key: `${subject}|||Tópico ${n}`, block: "B1",
+  })));
+  const { blocks } = buildIntelligentSchedule({
+    topics: many,
+    orderedTopicIds: many.map((topic) => topic.id),
+    subjectProfiles: profiles,
+    weeklyHours: weekdayHours,
+    startDate: "2026-12-10",
+    endDate: "2027-01-03",
+    deferStartSubjects: avoided,
+    seed: 11,
+  });
+  const weekOf = (date) => {
+    const day = new Date(`${date}T12:00:00`);
+    day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+    return day.toISOString().slice(0, 10);
+  };
+  const opener = new Map();
+  blocks.forEach((block) => {
+    const week = weekOf(block.data);
+    if (!opener.has(week) || block.data < opener.get(week)) opener.set(week, block.data);
+  });
+  assert.ok(opener.size >= 3, "the plan spans several weeks");
+  opener.forEach((date, week) => {
+    const subjectsThatDay = blocks.filter((block) => block.data === date && block.activityType === "theory").map((block) => block.nome);
+    avoided.forEach((subject) => assert.equal(subjectsThatDay.includes(subject), false, `${subject} opened the week of ${week}`));
+  });
+  assert.ok(blocks.some((block) => block.nome === "Língua Portuguesa"), "avoided subjects are still studied later in the week");
+});
