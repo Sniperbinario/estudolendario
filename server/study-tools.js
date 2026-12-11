@@ -398,7 +398,7 @@ function buildInput(action, context) {
       `Flashcards no plano: ${context.includeFlashcards ? "sim, quando fizer sentido" : "não"}`,
       context.notes ? `Observações do aluno: ${cleanMultiline(context.notes, 700)}` : "",
       Array.isArray(context.deferStartSubjects) && context.deferStartSubjects.length
-        ? `Regra obrigatória do primeiro dia: não iniciar com ${context.deferStartSubjects.map((item) => clean(item, 120)).filter(Boolean).join(", ")}.`
+        ? `Regra obrigatória: não abrir nenhuma semana (o primeiro dia de estudo de cada semana) com ${context.deferStartSubjects.map((item) => clean(item, 120)).filter(Boolean).join(", ")}.`
         : "",
       `Pesos do edital por bloco: ${cleanMultiline(JSON.stringify(context.weights || {}), 1500)}`,
       `Tópicos disponíveis agrupados por matéria, cada um como [id, tópico]. A lista está completa:\n${JSON.stringify(topicsBySubject)}`,

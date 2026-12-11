@@ -2160,3 +2160,40 @@ a { color: inherit; text-decoration: none; }
   .flashcard-drafts label { grid-column: 1 / -1; }
   .flashcard-drafts__remove { grid-column: 2; grid-row: 1; }
 }
+
+.lia-schedule__avoid { margin-top: 16px; padding: 14px; display: grid; gap: 6px; border: 1px solid var(--study-line); border-radius: 12px; background: var(--study-panel-soft); }
+.lia-schedule__avoid > strong { color: var(--study-ink); font-size: 13px; }
+.lia-schedule__avoid > small { color: var(--study-muted, var(--study-copy)); font-size: 12px; line-height: 1.45; }
+.lia-schedule__subjects--avoid { margin-top: 6px; max-height: none; }
+.lia-schedule__subjects--avoid button { min-height: 40px; font-size: 12px; }
+.lia-schedule__subjects--avoid button.is-active { border-color: #e0a15a; color: #6b3a05; background: #fde7c8; }
+.lia-schedule__subjects--avoid button.is-active::before { content: "\2715  "; }
+
+/* Weekly hours picker (touch friendly) */
+.hours-picker { display: grid; gap: 12px; }
+.hours-picker__groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hours-picker__groups > div { padding: 12px; display: grid; gap: 8px; border: 1px solid #35d5b4; border-radius: 14px; background: color-mix(in srgb, #35d5b4 9%, var(--study-panel-soft)); }
+.hours-picker__groups span { color: var(--study-ink); font-size: 13px; font-weight: 800; }
+.hours-picker small { display: block; color: var(--study-muted, var(--study-copy)); font-size: 11px; font-weight: 600; }
+.hours-picker__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.hours-picker__days > div { padding: 10px 8px; display: grid; gap: 8px; justify-items: center; border: 1px solid var(--study-line); border-radius: 12px; background: var(--study-panel-soft); }
+.hours-picker__days > div.is-off { opacity: .72; }
+.hours-picker__days > div > span { color: var(--study-ink); font-size: 12px; font-weight: 800; text-align: center; }
+.hours-picker__stepper { width: 100%; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; }
+.hours-picker__stepper.is-compact { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+.hours-picker__stepper button { min-height: 44px; min-width: 44px; border: 1px solid var(--study-line); border-radius: 12px; color: var(--study-ink); background: var(--study-panel); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hours-picker__stepper button:active:not(:disabled) { color: #06372c; background: #69e0c7; border-color: #35d5b4; }
+.hours-picker__stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.hours-picker__stepper output { color: var(--study-ink); font-size: 17px; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; }
+.hours-picker__stepper output.is-off { color: var(--study-muted, var(--study-copy)); font-size: 14px; }
+.hours-picker__total { margin: 0; color: var(--study-copy); font-size: 13px; text-align: center; }
+.hours-picker__total strong { color: var(--study-ink); }
+
+@media (max-width: 760px) {
+  .hours-picker__days { grid-template-columns: 1fr; gap: 6px; }
+  .hours-picker__days > div { padding: 8px 10px; grid-template-columns: minmax(78px, auto) 1fr; justify-items: stretch; align-items: center; }
+  .hours-picker__days > div > span { text-align: left; font-size: 14px; }
+  .hours-picker__stepper.is-compact { grid-template-columns: 48px 1fr 48px; grid-template-rows: auto; }
+  .hours-picker__stepper.is-compact button { min-height: 48px; min-width: 48px; }
+  .hours-picker__groups { grid-template-columns: 1fr; }
+}

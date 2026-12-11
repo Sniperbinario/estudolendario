@@ -20,6 +20,13 @@ function addDays(iso, amount) {
   return toISODate(date);
 }
 
+// Monday of the week that contains the date, used to detect the first study day of each week.
+function weekStart(iso) {
+  const date = parseLocalDate(iso);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return toISODate(date);
+}
+
 function targetSubjectCount(minutes, available) {
   const desired = minutes <= 75 ? 2 : minutes <= 150 ? 3 : minutes <= 210 ? 3 : minutes <= 270 ? 4 : 5;
   return Math.max(1, Math.min(desired, available));
@@ -92,6 +99,42 @@ function pickTask(queue, remaining, lastSubject, counts, subjectLimit, predicate
   return choice.task;
 }
 
+
+const THEORY_MAX_MINUTES = 55;
+const QUESTION_MAX_MINUTES = 30;
+const FILL_STEP = 5;
+const MIN_FILL_BLOCK = 10;
+
+function stretchLimit(block, soft) {
+  const base = block.__base ?? block.tempo;
+  if (block.activityType === "theory") return Math.min(THEORY_MAX_MINUTES, soft ? base + 10 : THEORY_MAX_MINUTES);
+  if (block.activityType === "questions") return Math.min(QUESTION_MAX_MINUTES, soft ? base + 10 : QUESTION_MAX_MINUTES);
+  return base;
+}
+
+// Grows theory/question blocks in small steps (round-robin) so the extra time is spread evenly.
+function stretchBlocks(dayBlocks, remaining, soft) {
+  let left = remaining;
+  let grew = true;
+  while (left >= FILL_STEP && grew) {
+    grew = false;
+    for (const block of dayBlocks) {
+      if (left < FILL_STEP) break;
+      if (block.tempo + FILL_STEP > stretchLimit(block, soft)) continue;
+      block.tempo += FILL_STEP;
+      left -= FILL_STEP;
+      grew = true;
+    }
+  }
+  return left;
+}
+
+function reinforcementSize(remaining) {
+  if (remaining < MIN_FILL_BLOCK) return 0;
+  if (remaining <= QUESTION_MAX_MINUTES) return remaining;
+  return remaining - QUESTION_MAX_MINUTES < MIN_FILL_BLOCK ? remaining - MIN_FILL_BLOCK : QUESTION_MAX_MINUTES;
+}
+
 export function validateIntelligentSchedule({ blocks, topics, weeklyHours, startDate, dependencies = [], requireAllTopics = true }) {
   const errors = [];
   const theory = blocks.filter((block) => block.activityType === "theory");
@@ -154,6 +197,7 @@ export function buildIntelligentSchedule({
   focusSubjects = [],
   strategy = "equilibrado",
   seed = null,
+  reservedMinutes = {},
 }) {
   const topicById = new Map(topics.map((topic) => [topic.id, topic]));
   const order = [...orderedTopicIds, ...topics.map((topic) => topic.id)]
@@ -178,10 +222,13 @@ export function buildIntelligentSchedule({
   const completedTheory = new Set();
   const questionQueue = [];
   const reviewQueue = [];
+  const studied = [];
+  const reinforced = new Map();
   const blocks = [];
   let cursor = parseLocalDate(startDate);
   let subjectCursor = 0;
   let studyDayCount = 0;
+  const studyDaysByWeek = new Map();
   let guard = 0;
 
   const hasPendingTheory = () => [...queues.values()].some((queue) => queue.length);
@@ -191,7 +238,8 @@ export function buildIntelligentSchedule({
     if (endDate && date > endDate) break;
     const weekday = DAY_NAMES[cursor.getDay()];
     const fullCapacity = Math.round((Number(weeklyHours[weekday]) || 0) * 60);
-    const reviewReserve = fullCapacity >= 60 ? Math.min(45, Math.max(15, Math.floor(fullCapacity * 0.2))) : 0;
+    // Only time already committed to real, due reviews is held back; everything else is filled with study.
+    const reviewReserve = Math.min(fullCapacity, Math.max(0, Number(reservedMinutes[date]) || 0));
     const capacity = fullCapacity - reviewReserve;
     cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 12);
     if (capacity < 15) continue;
@@ -213,6 +261,8 @@ export function buildIntelligentSchedule({
       return true;
     };
 
+    const week = weekStart(date);
+    const opensWeek = !studyDaysByWeek.get(week);
     const selectedSubjects = [];
     const hasAvailablePreferredSubject = subjects.some((subject) => {
       if (deferred.has(subject)) return false;
@@ -223,7 +273,7 @@ export function buildIntelligentSchedule({
     for (let attempts = 0; attempts < rotation.length * 2 && selectedSubjects.length < desiredSubjects; attempts += 1) {
       const subject = rotation[subjectCursor % rotation.length];
       subjectCursor += 1;
-      if (studyDayCount === 0 && hasAvailablePreferredSubject && deferred.has(subject)) continue;
+      if (opensWeek && hasAvailablePreferredSubject && deferred.has(subject)) continue;
       const queue = queues.get(subject) || [];
       const next = queue[0];
       const requirements = next ? prerequisites.get(next.id) : null;
@@ -231,7 +281,7 @@ export function buildIntelligentSchedule({
       if (next && unlocked && !selectedSubjects.includes(subject)) selectedSubjects.push(subject);
     }
     if (!selectedSubjects.length && hasPendingTheory()) {
-      const fallback = subjects.find((subject) => (studyDayCount > 0 || !hasAvailablePreferredSubject || !deferred.has(subject)) && (queues.get(subject)?.length || 0) > 0);
+      const fallback = subjects.find((subject) => (!opensWeek || !hasAvailablePreferredSubject || !deferred.has(subject)) && (queues.get(subject)?.length || 0) > 0);
       if (fallback) selectedSubjects.push(fallback);
     }
 
@@ -260,6 +310,7 @@ export function buildIntelligentSchedule({
       if (!append(task)) break;
       queues.get(task.subject).shift();
       completedTheory.add(task.id);
+      studied.push({ ...task, studiedOn: date });
       const profile = profiles.get(task.subject) || { questionMinutes: 20 };
       questionQueue.push({ ...task, key: `${task.key}|||questions`, minutes: profile.questionMinutes, activityType: "questions", activityLabel: "Resolver questões", dueDate: date });
       [
@@ -276,6 +327,14 @@ export function buildIntelligentSchedule({
       if (!task) break;
       append(task);
     }
+    // A pending question block that is slightly too long still beats leaving the day without practice.
+    if (remaining >= 15 && readyQuestions.length) {
+      const index = readyQuestions.findIndex((task) => task.subject !== lastSubject && (counts.get(task.subject) || 0) < subjectLimit);
+      if (index >= 0) {
+        const [task] = readyQuestions.splice(index, 1);
+        append({ ...task, minutes: Math.min(task.minutes, remaining) });
+      }
+    }
     questionQueue.push(...readyQuestions);
 
     if (includeFlashcards && studyDayCount % 3 === 2 && remaining >= 15 && dayBlocks.length) {
@@ -283,9 +342,51 @@ export function buildIntelligentSchedule({
       if (source) append({ subject: source.nome, topic: source.topico, block: source.cor, key: `${source.chave}|||flashcards`, minutes: 15, activityType: "flashcards", activityLabel: "Treinar com flashcards" });
     }
 
+    // Stretch blocks a little first, then add reinforcement questions on already studied topics, then stretch to the limits.
+    if (dayBlocks.length) {
+      dayBlocks.forEach((block) => { block.__base = block.tempo; });
+      remaining = stretchBlocks(dayBlocks, remaining, true);
+      for (let guardFill = 0; guardFill < 6 && reinforcementSize(remaining); guardFill += 1) {
+        const focusBlocks = dayBlocks.filter((block) => block.activityType !== "flashcards");
+        const daySubjects = new Set(focusBlocks.map((block) => block.nome));
+        const lastFocus = focusBlocks.length ? focusBlocks[focusBlocks.length - 1].nome : "";
+        const usedKeys = new Set(dayBlocks.map((block) => block.chave));
+        const candidates = studied
+          .map((task, index) => ({ task, index }))
+          .filter(({ task }) => {
+            if (usedKeys.has(`${task.key}|||reinforce-${date}`)) return false;
+            if (daySubjects.size <= 1) return daySubjects.size === 0 || daySubjects.has(task.subject);
+            return task.subject !== lastFocus && (counts.get(task.subject) || 0) < 2;
+          })
+          .sort((a, b) => (counts.get(a.task.subject) || 0) - (counts.get(b.task.subject) || 0)
+            || (reinforced.get(a.task.key) || 0) - (reinforced.get(b.task.key) || 0)
+            || b.index - a.index);
+        const pick = candidates[0]?.task;
+        if (!pick) break;
+        const minutes = reinforcementSize(remaining);
+        const review = pick.studiedOn < date;
+        const block = makeBlock({
+          ...pick,
+          key: `${pick.key}|||reinforce-${date}`,
+          minutes,
+          activityType: "questions",
+          activityLabel: review ? "Revisar com questões" : "Reforço de questões",
+          reason: "",
+        }, date, weekday);
+        block.__base = minutes;
+        dayBlocks.push(block);
+        reinforced.set(pick.key, (reinforced.get(pick.key) || 0) + 1);
+        counts.set(pick.subject, (counts.get(pick.subject) || 0) + 1);
+        remaining -= minutes;
+      }
+      remaining = stretchBlocks(dayBlocks, remaining, false);
+      dayBlocks.forEach((block) => { delete block.__base; });
+    }
+
     if (dayBlocks.length) {
       blocks.push(...dayBlocks);
       studyDayCount += 1;
+      studyDaysByWeek.set(week, (studyDaysByWeek.get(week) || 0) + 1);
     }
   }
 
@@ -295,10 +396,27 @@ export function buildIntelligentSchedule({
       const dayBlocks = blocks.filter((block) => block.data === date);
       const source = dayBlocks.find((block) => block.activityType === "theory");
       const weekday = DAY_NAMES[parseLocalDate(date).getDay()];
-      const capacity = Math.round((Number(weeklyHours[weekday]) || 0) * 60);
+      const capacity = Math.round((Number(weeklyHours[weekday]) || 0) * 60) - (Number(reservedMinutes[date]) || 0);
       const used = dayBlocks.reduce((sum, block) => sum + Number(block.tempo || 0), 0);
-      return source && capacity - used >= 15 ? { date, source } : null;
+      if (!source) return null;
+      let missing = 15 - (capacity - used);
+      // Days are filled completely, so make room by trimming the largest blocks that can spare time.
+      const shrinkable = dayBlocks
+        .filter((block) => block.activityType === "theory" || block.activityType === "questions")
+        .map((block) => ({ block, spare: block.tempo - (block.activityType === "theory" ? 25 : 15) }))
+        .sort((a, b) => b.spare - a.spare);
+      if (missing > 0 && shrinkable.reduce((sum, item) => sum + Math.max(0, item.spare), 0) < missing) return null;
+      return { date, source, missing, shrinkable };
     }).find(Boolean);
+    if (candidate) {
+      let { missing } = candidate;
+      candidate.shrinkable.forEach(({ block, spare }) => {
+        if (missing <= 0 || spare <= 0) return;
+        const cut = Math.min(spare, missing);
+        block.tempo -= cut;
+        missing -= cut;
+      });
+    }
     if (candidate) blocks.push({ ...candidate.source, data: candidate.date, chave: `${candidate.source.chave}|||flashcards`, tempo: 15, activityType: "flashcards", activityLabel: "Treinar com flashcards", reviewStage: null });
   }
 
