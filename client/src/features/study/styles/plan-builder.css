@@ -1,0 +1,273 @@
+/* "Gerar cronograma" screen: compact form on the left, sticky summary on the right.
+   Loaded after index.css; every rule is scoped so other screens are not affected. */
+
+.plan-builder-page,
+.plan-builder {
+  --pb-accent: var(--study-mint, #35d4ad);
+  --pb-blue: var(--study-blue, #4f86ff);
+  --pb-card: var(--study-panel);
+  --pb-soft: var(--study-panel-soft);
+  --pb-radius: 16px;
+}
+
+/* ---------- Header + period tabs ---------- */
+.plan-builder-page .pb-header {
+  max-width: 1180px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.plan-builder-page .pb-header h1 { margin: 0; color: var(--study-ink); font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -.035em; }
+.plan-builder-page .pb-header p { margin: 6px 0 0; color: var(--study-muted); font-size: 14px; }
+
+.pb-period { display: grid; justify-items: end; gap: 6px; }
+.pb-period small { color: var(--study-muted); font-size: 11.5px; }
+.pb-period__tabs { padding: 4px; display: inline-flex; gap: 2px; border: 1px solid var(--study-line); border-radius: 12px; background: var(--pb-card); }
+.pb-period__tabs button {
+  position: relative;
+  min-width: 92px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--study-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .15s, background .15s;
+}
+.pb-period__tabs button:hover { color: var(--study-ink); }
+.pb-period__tabs button.is-active { color: #fff; background: var(--pb-blue); box-shadow: 0 6px 16px color-mix(in srgb, var(--pb-blue) 30%, transparent); }
+.pb-period__tabs button i { position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--pb-accent); }
+
+.plan-builder-page .plan-lock-card { max-width: 1180px; margin-top: 0; }
+
+/* ---------- Layout ---------- */
+.plan-builder { max-width: 1180px; margin: 0 auto; }
+.plan-builder .pb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 18px; }
+.plan-builder .pb-form { display: grid; gap: 12px; min-width: 0; }
+
+/* ---------- Steps ---------- */
+.plan-builder .pb-step { padding: 18px 20px; border: 1px solid var(--study-line); border-radius: var(--pb-radius); background: var(--pb-card); }
+.plan-builder .pb-step__head { margin-bottom: 14px; display: flex; align-items: flex-start; gap: 12px; }
+.plan-builder .pb-step__head > b {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--pb-accent);
+  background: color-mix(in srgb, var(--pb-accent) 14%, transparent);
+  font-size: 12px;
+  font-weight: 850;
+}
+.plan-builder .pb-step h2 { margin: 2px 0 0; color: var(--study-ink); font-size: 15px; font-weight: 750; letter-spacing: -.01em; }
+.plan-builder .pb-step__head p,
+.plan-builder .pb-more summary p { margin: 3px 0 0; color: var(--study-muted); font-size: 12px; line-height: 1.4; }
+
+/* Step 1: level */
+.plan-builder .pb-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-builder .pb-levels button {
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--study-line);
+  border-radius: 12px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.plan-builder .pb-levels button:hover { border-color: color-mix(in srgb, var(--pb-accent) 45%, var(--study-line)); }
+.plan-builder .pb-levels button.is-active { border-color: var(--pb-accent); background: color-mix(in srgb, var(--pb-accent) 10%, transparent); box-shadow: inset 0 0 0 1px var(--pb-accent); }
+.plan-builder .pb-levels strong { color: var(--study-ink); font-size: 13px; font-weight: 750; }
+.plan-builder .pb-levels span { color: var(--study-muted); font-size: 11.5px; line-height: 1.35; }
+
+/* Step 2: hours picker, compacted */
+.plan-builder .hours-picker { gap: 10px; }
+.plan-builder .hours-picker__groups { grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-builder .hours-picker__groups > div {
+  padding: 8px 8px 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--study-line);
+  border-radius: 12px;
+  background: var(--pb-soft);
+}
+.plan-builder .hours-picker__groups span { font-size: 13px; }
+.plan-builder .hours-picker__groups span small { margin-top: 1px; font-size: 10.5px; }
+.plan-builder .hours-picker__groups .hours-picker__stepper { width: 150px; grid-template-columns: 36px 1fr 36px; }
+.plan-builder .hours-picker__stepper button { min-width: 0; min-height: 36px; border-radius: 10px; font-size: 18px; }
+.plan-builder .hours-picker__stepper button:hover:not(:disabled) { border-color: var(--pb-accent); color: var(--pb-accent); }
+.plan-builder .hours-picker__stepper output { font-size: 15px; }
+.plan-builder .hours-picker__stepper output.is-off { font-size: 12px; }
+
+.plan-builder .hours-picker__days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.plan-builder .hours-picker__days > div { padding: 8px 6px; gap: 6px; border-radius: 12px; background: transparent; }
+.plan-builder .hours-picker__days > div:not(.is-off) { border-color: color-mix(in srgb, var(--pb-accent) 50%, var(--study-line)); background: color-mix(in srgb, var(--pb-accent) 7%, transparent); }
+.plan-builder .hours-picker__days > div.is-off { opacity: 1; }
+.plan-builder .hours-picker__days > div > span { color: var(--study-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.plan-builder .hours-picker__days > div:not(.is-off) > span { color: var(--study-ink); }
+.plan-builder .hours-picker__stepper.is-compact { grid-template-columns: 26px 1fr 26px; grid-template-rows: auto; gap: 2px; }
+.plan-builder .hours-picker__stepper.is-compact button { min-height: 28px; border-radius: 8px; font-size: 15px; }
+.plan-builder .hours-picker__stepper.is-compact output { font-size: 13px; }
+.plan-builder .hours-picker__stepper.is-compact output.is-off { font-size: 10.5px; }
+/* The weekly total already shows in the summary panel. */
+.plan-builder .hours-picker__total { display: none; }
+
+/* Step 3: strategy */
+.plan-builder .pb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-builder .pb-chips button,
+.plan-builder .pb-tags button {
+  border: 1px solid var(--study-line);
+  border-radius: 999px;
+  color: var(--study-copy);
+  background: transparent;
+  font-weight: 650;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.plan-builder .pb-chips button { height: 34px; padding: 0 14px; font-size: 12.5px; }
+.plan-builder .pb-chips button:hover,
+.plan-builder .pb-tags button:hover { border-color: color-mix(in srgb, var(--pb-blue) 50%, var(--study-line)); color: var(--study-ink); }
+.plan-builder .pb-chips button.is-active { border-color: var(--pb-blue); color: #fff; background: var(--pb-blue); }
+
+.plan-builder .pb-subpanel { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--pb-soft); }
+.plan-builder .pb-subpanel > p { margin: 0 0 10px; color: var(--study-muted); font-size: 12px; line-height: 1.45; }
+.plan-builder .pb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-builder .pb-tags button { height: 30px; padding: 0 12px; font-size: 12px; }
+.plan-builder .pb-tags button.is-active { border-color: var(--pb-blue); color: var(--pb-blue); background: color-mix(in srgb, var(--pb-blue) 12%, transparent); }
+.plan-builder .pb-tags--avoid button.is-active { border-color: #e0a043; color: #c98219; background: rgba(224, 160, 67, .13); }
+.study-shell:not(.is-light) .plan-builder .pb-tags--avoid button.is-active { color: #f0b860; }
+
+/* Optional settings (collapsible) */
+.plan-builder .pb-more { padding: 0; }
+.plan-builder .pb-more summary {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.plan-builder .pb-more summary::-webkit-details-marker { display: none; }
+.plan-builder .pb-more summary > div { flex: 1; min-width: 0; }
+.plan-builder .pb-more summary h2 { margin: 0; }
+.plan-builder .pb-more summary > svg { color: var(--study-muted); transition: transform .2s; }
+.plan-builder .pb-more[open] summary > svg { transform: rotate(90deg); }
+.plan-builder .pb-more__icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; color: var(--study-muted); background: var(--pb-soft); }
+.plan-builder .pb-more__count { min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; color: var(--pb-blue); background: color-mix(in srgb, var(--pb-blue) 14%, transparent); font-size: 11px; }
+.plan-builder .pb-more__body { padding: 4px 20px 20px; display: grid; gap: 18px; border-top: 1px solid var(--study-line); padding-top: 16px; }
+
+.plan-builder .pb-label { display: block; color: var(--study-ink); font-size: 12.5px; font-weight: 750; }
+.plan-builder .pb-help { display: block; margin: 3px 0 10px; color: var(--study-muted); font-size: 11.5px; }
+
+.plan-builder .pb-toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.plan-builder .pb-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.plan-builder .pb-toggle__switch { position: relative; width: 36px; height: 20px; flex: 0 0 auto; margin-top: 1px; border-radius: 999px; background: var(--study-line); transition: background .15s; }
+.plan-builder .pb-toggle__switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s; }
+.plan-builder .pb-toggle input:checked + .pb-toggle__switch { background: var(--pb-accent); }
+.plan-builder .pb-toggle input:checked + .pb-toggle__switch::after { transform: translateX(16px); }
+.plan-builder .pb-toggle input:focus-visible + .pb-toggle__switch { outline: 2px solid var(--pb-blue); outline-offset: 2px; }
+.plan-builder .pb-toggle strong { display: block; color: var(--study-ink); font-size: 12.5px; font-weight: 700; }
+.plan-builder .pb-toggle small { display: block; margin-top: 2px; color: var(--study-muted); font-size: 11.5px; }
+
+.plan-builder .pb-field { display: grid; gap: 6px; }
+.plan-builder .pb-field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--study-line);
+  border-radius: 10px;
+  color: var(--study-ink);
+  background: var(--pb-soft);
+  font-size: 13px;
+}
+.plan-builder .pb-field input:focus { outline: none; border-color: var(--pb-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pb-blue) 18%, transparent); }
+
+/* ---------- Summary (sticky) ---------- */
+.plan-builder .pb-summary {
+  position: sticky;
+  top: 20px;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--study-line);
+  border-radius: var(--pb-radius);
+  background: var(--pb-card);
+  box-shadow: 0 18px 40px rgba(10, 25, 50, .06);
+}
+.plan-builder .pb-summary__lia { display: flex; align-items: center; gap: 11px; }
+.plan-builder .pb-summary__lia > span {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pb-blue), var(--pb-accent));
+}
+.plan-builder .pb-summary__lia strong { display: block; color: var(--study-ink); font-size: 13px; }
+.plan-builder .pb-summary__lia small { display: block; margin-top: 2px; color: var(--study-muted); font-size: 11px; line-height: 1.35; }
+
+.plan-builder .pb-summary__total { padding: 14px 16px; border-radius: 12px; background: var(--pb-soft); }
+.plan-builder .pb-summary__total strong { display: block; color: var(--study-ink); font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.plan-builder .pb-summary__total span { display: block; margin-top: 6px; color: var(--study-muted); font-size: 12px; }
+
+.plan-builder .pb-summary__list { margin: 0; display: grid; gap: 8px; }
+.plan-builder .pb-summary__list > div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+.plan-builder .pb-summary__list dt { color: var(--study-muted); }
+.plan-builder .pb-summary__list dd { margin: 0; color: var(--study-ink); font-weight: 700; text-align: right; }
+
+.plan-builder .pb-summary__note { margin: -4px 0 0; display: flex; align-items: center; gap: 6px; color: var(--study-muted); font-size: 11.5px; }
+
+.plan-builder .pb-generate {
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  color: #052018;
+  background: var(--pb-accent);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--pb-accent) 28%, transparent);
+  transition: transform .15s, filter .15s;
+}
+.plan-builder .pb-generate:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.plan-builder .pb-generate:disabled { color: var(--study-muted); background: var(--pb-soft); box-shadow: none; cursor: not-allowed; }
+.plan-builder .pb-summary__blocker { margin: -6px 0 0; color: var(--study-muted); font-size: 12px; line-height: 1.4; text-align: center; }
+
+/* The preview keeps its existing styles; just align it with the new width. */
+.plan-builder .lia-schedule__preview { margin-top: 18px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .plan-builder .pb-layout { grid-template-columns: 1fr; }
+  .plan-builder .pb-summary { position: static; }
+}
+
+@media (max-width: 760px) {
+  .plan-builder-page .pb-header { align-items: flex-start; }
+  .pb-period { width: 100%; justify-items: stretch; }
+  .pb-period__tabs { width: 100%; }
+  .pb-period__tabs button { flex: 1; min-width: 0; }
+  .plan-builder .pb-step { padding: 16px; }
+  .plan-builder .pb-levels { grid-template-columns: 1fr; }
+  .plan-builder .hours-picker__groups { grid-template-columns: 1fr; }
+  .plan-builder .hours-picker__days { grid-template-columns: 1fr; gap: 6px; }
+  .plan-builder .hours-picker__days > div { padding: 6px 6px 6px 12px; grid-template-columns: 1fr 150px; justify-items: stretch; align-items: center; }
+  .plan-builder .hours-picker__days > div > span { text-align: left; font-size: 12px; }
+  .plan-builder .hours-picker__stepper.is-compact { grid-template-columns: 36px 1fr 36px; }
+  .plan-builder .hours-picker__stepper.is-compact button { min-height: 36px; }
+  .plan-builder .pb-more summary { padding: 14px 16px; }
+  .plan-builder .pb-more__body { padding: 14px 16px 16px; }
+}

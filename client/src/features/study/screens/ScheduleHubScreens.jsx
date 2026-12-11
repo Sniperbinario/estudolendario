@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { StudyIcon } from "../components/StudyIcon";
 import LiaSchedulePlanner from "../components/LiaSchedulePlanner";
+import "../styles/plan-builder.css";
 import { blockStatus, derivePending, normalizePlans, planStats } from "../services/studyPlanning";
 
 const TYPES = [
@@ -21,11 +22,25 @@ export function ScheduleGeneratorScreen({ activePlans, subjects, hours, weekdays
   const [type, setType] = useState("semanal");
   const active = normalizePlans(activePlans).find((plan) => plan.tipo === type);
   return (
-    <main className="study-page planning-page">
-      <header className="study-page__header"><div><span className="study-page__eyebrow">Planejamento com controle</span><h1>Gerar cronograma</h1><p>Escolha o período. Cada tipo funciona sozinho e só pode ter um plano ativo.</p></div></header>
-      <section className="plan-type-picker">
-        {TYPES.map(([id, label, description]) => <button key={id} className={type === id ? "is-active" : ""} onClick={() => setType(id)}><StudyIcon name={id === "diario" ? "timer" : "calendar"} size={19} /><span><strong>{label}</strong><small>{description}</small></span>{activePlans.some((plan) => plan.tipo === id) && <b>Ativo</b>}</button>)}
-      </section>
+    <main className="study-page planning-page plan-builder-page">
+      <header className="pb-header">
+        <div>
+          <span className="study-page__eyebrow">Planejamento</span>
+          <h1>Gerar cronograma</h1>
+          <p>Três respostas rápidas e a LIA distribui as matérias nas suas horas.</p>
+        </div>
+        <div className="pb-period">
+          <div className="pb-period__tabs" role="tablist" aria-label="Período do cronograma">
+            {TYPES.map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={type === id} className={type === id ? "is-active" : ""} onClick={() => setType(id)}>
+                {label}
+                {activePlans.some((plan) => plan.tipo === id) && <i title="Já existe um plano ativo" aria-label="(ativo)" />}
+              </button>
+            ))}
+          </div>
+          <small>{TYPES.find(([id]) => id === type)?.[2]} Só um plano ativo por período.</small>
+        </div>
+      </header>
       {active ? (
         <section className="plan-lock-card"><span><StudyIcon name="lock" size={22} /></span><div><small>{TYPE_LABEL[type]} ativo</small><h2>{active.titulo}</h2><p>Para evitar versões conflitantes, conclua ou exclua este cronograma antes de gerar outro do mesmo tipo.</p></div><div><button className="study-button study-button--primary" onClick={() => onOpenPlan(active)}>Abrir meu cronograma</button><button className="study-button study-button--danger" onClick={() => onDelete(type)}>Excluir atual</button></div></section>
       ) : (
